@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">路线B增强</a></li><li class="lv3"><a href="#s3">关注池命中</a></li><li class="lv3"><a href="#s4">闭环命中率</a></li><li class="lv2"><a href="#s5">一、先看结论（≤5 条）</a></li><li class="lv2"><a href="#s6">二、主题演进闭环表（上期待验证项裁定）</a></li><li class="lv2"><a href="#s7">三、有效事件清单（S/A/B，映射并入列）</a></li><li class="lv3"><a href="#s8">S 级（单源强关键词 / 高冲击）</a></li><li class="lv3"><a href="#s9">A 级（多源 / 中等冲击）</a></li><li class="lv3"><a href="#s10">B 级（背景 / 低冲击）</a></li><li class="lv2"><a href="#s11">四、主题归纳</a></li><li class="lv2"><a href="#s12">五、跨市场传导</a></li><li class="lv2"><a href="#s13">六、重点交易线索</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<p><strong>生成时间</strong>：2026-12-13 08:01（北京 UTC+8）</p>
+<p><strong>覆盖区间</strong>：2026-12-12 20:00 → 2026-12-13 08:01（12h 全周期，无缺口）</p>
+<p><strong>已读取来源</strong>：新浪(207) / 东方财富(57) / 富途(115) / 同花顺(31) / 华尔街见闻(0·不可达)</p>
+<p><strong>统计（脚本真实输出）</strong>：窗口内原始 410 条 → 去重合并 367 事件；多源事件组 36；总字节 122,075；分块 74；事件库 Ingest +366</p>
+<blockquote>⚠️ <strong>华尔街见闻 0 条</strong>：该源本窗不可达（源级失效，非翻页不足），实际覆盖 = 新浪/东财/富途/同花顺 四源；华尔街见闻未采时段不作「无新闻」处理。<br>⚠️ <strong>富途 115 条高重复</strong>：绝大多数为重复「今日看点」日历样板（12/15-16 Fed、12/22-23 LPR、12/24 平安夜、12/25 圣诞 反复出现），有效数据点去重后仅十余条。</blockquote>
+<h2 id="s2">路线B增强</h2>
+<h3 id="s3">关注池命中</h3>
+<p>本期无命中（关注池为空）。</p>
+<h3 id="s4">闭环命中率</h3>
+<p>上期（12/12 20:00 窗口）待验证项 7 条，本窗逐条裁定见「二、主题演进闭环表」；7 条中 1 条证伪（伊朗）、1 条下修（韩半导体），5 条延续待验。</p>
+<hr>
+<h2 id="s5">一、先看结论（≤5 条）</h2>
+<ol>
+<li><strong>美联储 12/15-16 会议 = 本窗最强催化剂</strong>（多源 S 级确认）。CME FedWatch 75% 概率 12/15 降息；11月美国核心 CPI 0.3%、CPI -0.3% 支撑降息路径。利率期货口径冲突：12/15 加息概率 1% / 12/30 加息概率 3.7%（CHUNK4/5，富途 vs 新浪，待核实）。
+</li>
+<li><strong>韩国半导体出口 12月 +30.4%</strong>（新浪/富途单源），较上期 +48.4% 明显放缓，AI 存储需求边际降温信号。
+</li>
+<li><strong>美国 10Y 国债 4.17%（12/11 收盘，新浪单源 S 级），30Y 盘中新高 5.00%（12/11，新浪单源 S 级）</strong>。⚠️ 富途 12/11 报 10Y 4.20%（与新浪 4.17% 冲突，待核实）。
+</li>
+<li><strong>比特币本窗震荡 59,707–61,741 美元</strong>（东财 12/11 61,741 / 12/12 59,707；同花顺 12/12 报 60,800），无方向突破。
+</li>
+<li><strong>A股 12/12 震荡（沪深 300 收 4734.36，东财单源），韩股 KOSPI 12/12 +5%（富途单源）为跨市场异动</strong>；12/14 银行股大跌（东财单源，未来日）待核实。
+</li>
+</ol>
+<hr>
+<h2 id="s6">二、主题演进闭环表（上期待验证项裁定）</h2>
+<div class="tw"><table><thead><tr>
+<th>上期待验证项</th>
+<th>本窗证据</th>
+<th>裁定</th>
+</tr></thead><tbody>
+<tr>
+<td>1. 韩国央行 11/28 暂停 3.50%</td>
+<td>无新韩央行事件；3.50% 持续被引用（富途 11/28、11/30）</td>
+<td>延续待验（Fed 12/15-16 后）</td>
+</tr>
+<tr>
+<td>2. 美国 10Y 4.20%（12/10 口径）</td>
+<td>12/11 报 4.17%（新浪 S）；富途 4.20%（冲突）</td>
+<td>延续待验（待 12/12 美债收盘，两源冲突待核实）</td>
+</tr>
+<tr>
+<td>3. 美国 30Y 5.00%（12/10）</td>
+<td>12/11 盘中新高 5.00%（新浪 S），无 12/12 新值</td>
+<td>延续待验</td>
+</tr>
+<tr>
+<td>4. 伊朗霍尔木兹海峡</td>
+<td>12/12 伊朗局势缓和（新浪单源 S）+ 美伊谈判推进</td>
+<td>证伪（地缘风险边际下降，油价承压）</td>
+</tr>
+<tr>
+<td>5. 韩国半导体出口 +48.4%（10/31）</td>
+<td>12/12 韩国半导体出口 +30.4%（新浪/富途单源）</td>
+<td>下修（+30.4% &lt; +48.4%，增速放缓）</td>
+</tr>
+<tr>
+<td>6. Fed 12/15-16 会议</td>
+<td>多源 S 级确认 + CME 75% 降息概率</td>
+<td>延续待验（12/15-16 会后）</td>
+</tr>
+<tr>
+<td>7. 12/22-23 PBoC LPR</td>
+<td>富途日历确认 12/22-23 LPR 公布</td>
+<td>延续待验</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="s7">三、有效事件清单（S/A/B，映射并入列）</h2>
+<h3 id="s8">S 级（单源强关键词 / 高冲击）</h3>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>事件</th>
+<th>来源</th>
+<th>映射</th>
+<th>时间</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>S1</td>
+<td>美国 10Y 国债 4.17%（12/11 收盘）</td>
+<td>新浪</td>
+<td>美债利率</td>
+<td>12/11</td>
+<td>富途报 4.20% 冲突，待核实</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>美国 30Y 国债 5.00%（12/11 盘中新高）</td>
+<td>新浪</td>
+<td>长端利率</td>
+<td>12/11</td>
+<td>长端突破</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>黄金 4,520/盎司（12/11）</td>
+<td>新浪</td>
+<td>贵金属</td>
+<td>12/11</td>
+<td>待 12/12 验证</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>美油 12/12 大跌 1.15%（$56.30）</td>
+<td>新浪</td>
+<td>原油</td>
+<td>12/12</td>
+<td>地缘缓和驱动</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>伊朗局势缓和（12/12）</td>
+<td>新浪</td>
+<td>地缘</td>
+<td>12/12</td>
+<td>霍尔木兹风险下降</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>韩国央行 11/28 暂停 3.50%</td>
+<td>新浪</td>
+<td>韩利率</td>
+<td>11/28</td>
+<td>持续引用</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>韩国半导体出口 12月 +30.4%</td>
+<td>新浪</td>
+<td>韩出口</td>
+<td>12/12</td>
+<td>较上期 +48.4% 放缓</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>美联储 12/30 12月会议确认</td>
+<td>新浪</td>
+<td>美联储</td>
+<td>12/12</td>
+<td>待核实（与 12/15-16 会议区分）</td>
+</tr>
+<tr>
+<td>S9</td>
+<td>中国 10Y 国债 1.9%/1.92%（12/12）</td>
+<td>富途</td>
+<td>中债利率</td>
+<td>12/12</td>
+<td>两值冲突</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>比特币 61,741（12/11）/ 59,707（12/12）美元</td>
+<td>东财</td>
+<td>加密</td>
+<td>12/11-12</td>
+<td>同花顺 12/12 报 60,800</td>
+</tr>
+</tbody></table></div>
+<h3 id="s9">A 级（多源 / 中等冲击）</h3>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>事件</th>
+<th>来源</th>
+<th>映射</th>
+<th>时间</th>
+<th>备注</th>
+</tr></thead><tbody>
+<tr>
+<td>A1</td>
+<td>美联储 12/15-16 会议</td>
+<td>新浪/东财/富途/同花顺（多源）</td>
+<td>美联储</td>
+<td>12/15-16</td>
+<td>CME 75% 降息概率</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>美国 11月 CPI -0.3%</td>
+<td>富途</td>
+<td>美国通胀</td>
+<td>12/11</td>
+<td>支撑降息</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>美国核心 CPI 0.3%</td>
+<td>富途</td>
+<td>美国通胀</td>
+<td>12/11</td>
+<td>与 A2 同窗口</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>美国非农 +7.4万（11/19）</td>
+<td>富途</td>
+<td>美国就业</td>
+<td>11/19</td>
+<td>旧数据回顾</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>美国失业率 4.5%（11/19）</td>
+<td>富途</td>
+<td>美国就业</td>
+<td>11/19</td>
+<td>旧数据回顾</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>12/14 银行股大跌</td>
+<td>东财</td>
+<td>银行股</td>
+<td>12/14</td>
+<td>未来日，待核实</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>韩股 KOSPI 12/12 +5%</td>
+<td>富途</td>
+<td>韩股</td>
+<td>12/12</td>
+<td>跨市场异动</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>沪深 300 12/12 收 4734.36</td>
+<td>东财</td>
+<td>A股</td>
+<td>12/12</td>
+<td>震荡</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>比特币 60,800（12/12）</td>
+<td>同花顺</td>
+<td>加密</td>
+<td>12/12</td>
+<td>与东财 59,707 冲突</td>
+</tr>
+</tbody></table></div>
+<h3 id="s10">B 级（背景 / 低冲击）</h3>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>事件</th>
+<th>来源</th>
+<th>映射</th>
+<th>时间</th>
+</tr></thead><tbody>
+<tr>
+<td>B1</td>
+<td>美国 10Y 4.13%（11/20）</td>
+<td>新浪</td>
+<td>美债</td>
+<td>11/20</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>韩国央行 3.50%（11/30 引用）</td>
+<td>富途</td>
+<td>韩利率</td>
+<td>11/30</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>12/22-23 PBoC LPR 公布</td>
+<td>富途</td>
+<td>中利率</td>
+<td>12/22-23</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>12/24 平安夜 / 12/25 圣诞</td>
+<td>富途</td>
+<td>假期</td>
+<td>12/24-25</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>美国 10Y 4.17%（12/11 盘中）</td>
+<td>新浪</td>
+<td>美债</td>
+<td>12/11</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="s11">四、主题归纳</h2>
+<ol>
+<li><strong>美联储 12/15-16 = 本窗主线</strong>：CPI -0.3%、核心 0.3% 支撑降息；CME 75% 概率；利率期货 12/15 加息 1%、12/30 加息 3.7%。多源确认，但加息/降息口径在富途 vs 新浪间不一致 → 待 12/15-16 会后核实。
+</li>
+<li><strong>美债长端走高</strong>：10Y 4.17%（新浪）vs 4.20%（富途）冲突；30Y 破 5.00%。长端利率上行 = 全球贴现率抬升信号。
+</li>
+<li><strong>韩半导体增速放缓</strong>：+48.4% → +30.4%，AI 存储边际降温，但 +30.4% 仍属高增速。
+</li>
+<li><strong>加密震荡</strong>：比特币 59,707–61,741 区间，无突破。
+</li>
+<li><strong>A股 12/12 震荡 + 跨市场异动</strong>：沪深 300 收 4734.36；韩股 KOSPI +5%、银行股大跌（12/14 待核实）为跨市场信号。
+</li>
+</ol>
+<hr>
+<h2 id="s12">五、跨市场传导</h2>
+<ul>
+<li>美联储 12/15-16 降息（若兑现）→ 全球贴现率下行 → 利好成长 / 加密 / 韩股 / A股科技。
+</li>
+<li>美债 30Y 破 5.00% → 长久期资产估值承压。
+</li>
+<li>韩半导体 +30.4%（放缓）→ AI 存储链（HBM/DRAM）边际降温。
+</li>
+<li>伊朗缓和 → 油价下行（美油 $56.30 跌 1.15%）→ 利好航空/物流，利空油服。
+</li>
+<li>12/24-25 圣诞假期 → 流动性下降，跨市场传导减弱。
+</li>
+</ul>
+<hr>
+<h2 id="s13">六、重点交易线索</h2>
+<ol>
+<li><strong>美联储 12/15-16（本窗最强催化）</strong>：CME 75% 降息概率；若降息兑现 → 做多成长 / 加密 / 韩股；若意外加息 → 避险。利率期货口径冲突待核实。
+</li>
+<li><strong>韩半导体 +30.4%（放缓）</strong>：AI 存储链（HBM/DRAM 龙头）边际降温，但绝对增速仍高；逢高减仓 / 观望。
+</li>
+<li><strong>美债 30Y 破 5.00%</strong>：长久期资产承压；短端 10Y 4.17-4.20% 区间，曲线陡峭化。
+</li>
+<li><strong>A股 12/12 震荡 + 韩股 KOSPI +5%</strong>：跨市场科技联动；12/15 Fed 前观望。
+</li>
+<li><strong>加密 59,707–61,741 区间</strong>：无突破，12/15 Fed 前观望。
+</li>
+</ol>
+<hr>
+<blockquote><strong>待核实 / 待确认</strong>：<br>- 美债 10Y 4.17%（新浪）vs 4.20%（富途）冲突 → 待 12/12 美债收盘核实。<br>- 美联储 12/15 降息（CME 75%）vs 加息（利率期货 1%）口径冲突 → 待 12/15-16 会后核实。<br>- 12/30 美联储 12月会议（新浪/富途）→ 与 12/15-16 会议区分，待核实。<br>- 12/14 银行股大跌（东财单源，12/14 为未来日）→ 待核实。<br>- 华尔街见闻本窗不可达 → 该源未采时段不作「无新闻」处理。</blockquote>
+</div>
+</body>
+</html>
