@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">〇、30 秒行动卡</a></li><li class="lv2"><a href="#s3">一、先看结论</a></li><li class="lv2"><a href="#s4">二、主题演进闭环表（上期验证项 × 本窗结果）</a></li><li class="lv2"><a href="#s5">三、有效事件清单</a></li><li class="lv2"><a href="#s6">四、主题归纳（按交易优先级排序）</a></li><li class="lv2"><a href="#s7">五、跨市场传导</a></li><li class="lv2"><a href="#s8">六、重点交易线索</a></li><li class="lv2"><a href="#s9">关注池命中（12/19 08:03）</a></li><li class="lv2"><a href="#s10">闭环命中率统计（跨窗聚合）</a></li><li class="lv2"><a href="#s11">回测归因（判断方向 × 后续价格交叉验证）</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<p><strong>生成时间：</strong> 2026-12-19 08:03（北京时间）</p>
+<p><strong>覆盖区间：</strong> 2026-12-18 20:03 → 2026-12-19 08:03（12h 全周期，跨日；12/18 周五美股/欧股收盘时段 + 亚洲周六盘前）</p>
+<p><strong>模板版本：</strong> v3（2026-10-20 生效：新增「〇、30 秒行动卡」）</p>
+<p><strong>已读取来源：</strong> 新浪财经、东方财富、富途牛牛、同花顺（华尔街见闻本期源级不可达 0 条，结论不依赖该源）</p>
+<p><strong>统计：</strong> 五源 fetched=1659 / in-window=1403（新浪 795 / 东财 189 / 富途 327 / 同花顺 92 / 华尔街见闻 0）；condense2 去重 mergedEvents=1261（多源 130 / 单源 1131，rawRows 1403，去重率约 10.1%）；事件库 ingest +1261 入主分片 events_202612.json（断言 PASS）；各源 oldest（新浪 19:22 / 东财 19:36 / 富途 18:31 / 同花顺 18:41）均早于窗口起点 20:03 → 四源全窗覆盖·无翻页缺口；华尔街见闻 oldest=-（不可达，不回填「无新闻」）</p>
+<p><strong>决策卡 stance：</strong> 分化（能源+贵金属偏多、美股科技强势，但美光盘后 -6.22% 与存储链领跌构成 AI 硬件分歧，结构为主）</p>
+<h2 id="s2">〇、30 秒行动卡</h2>
+<ol>
+<li><strong>存储链多空对撞·规避 A 股存储追高</strong> → 兆易创新 688538 / 澜起科技 688008 / 江波龙 301308 / 佰维存储 688525（短期）vs SK 海力士 000660.KS / 三星电子 005930.KS。美光 12/18 收盘 -6.22%（盘前一度 -10%）需求放缓 vs HBM 2027 售罄/美银目标价上调 1100 长期利多 → 验证 12/19 美股存储 session + 12/21 Anthropic 纳指100纳入被动买盘（120-187 亿）。
+</li>
+<li><strong>日银加息×套息 unwind·盯 USDJPY</strong> → 无直接 A 股标的（日经/全球债承压间接传导）。日银 12/18 年内第三次加息至 1.5%（1995 年来最高）、USDJPY 161.67、美元八周连涨 → 验证 12/19 亚盘 USDJPY + 美债 10Y（4.975%）+ 下次日银会议。
+</li>
+<li><strong>霍尔木兹×油价·油运油服偏多对冲</strong> → 中远海能 600026 / 招商轮船 601872 / 中国海油 600938 / 油服板块。胡塞袭沙特利雅得/吉赞多目标 + 第二艘油轮触雷（单日≥8 船遇袭），布油 90.02 / WTI 81.25 → 验证 OPEC+ / 柏林八国外长会谈后续 + 惠誉「2027 布油 80」反向论据。
+</li>
+</ol>
+<h2 id="s3">一、先看结论</h2>
+<ol>
+<li><strong>美股周五三大齐涨、AI 软件/应用 vs 存储硬件分化</strong>：道指 +1.23%、标普 +1.46%、纳指 +1.92%（均创 2025 年 4 月以来最大三日涨幅）；Anthropic +12.78% 市值首破 2 万亿（12/21 纳入纳指100、被动买盘 120-187 亿）；存储链领跌——美光 -6.22%、闪迪 -4.38%、SK 海力士 -3.33%、西部数据 -3.93%。
+</li>
+<li><strong>美联储鹰派簇强化</strong>：纽约联储威廉姆斯（利率或需再上调、AI 投资带来「需求型」通胀、明年增长 2.5%）、CBO 上调 2026 GDP 至 2.6% 并预计 2027 年继续加息（Q2 联邦基金利率 4.5%）、哈马克/古尔斯比鹰派；市场定价 2027/1 加息概率 85%。美债 10Y 4.975%（周 +8.41bp）、30Y 5.368%，美债录得逾 40 年来最差相对表现（连续第六年跑输现金）。
+</li>
+<li><strong>日央行年内第三次加息至 1.5%</strong>（1995 年以来最高水平），USDJPY 161.67、美元八周连涨（逾两年最长），套息 unwind 尾部风险升温。
+</li>
+<li><strong>霍尔木兹×油价溢价延续</strong>：伊朗称霍尔木兹以东海域第二艘油轮触雷、胡塞武装袭击沙特利雅得炼油厂/吉赞配电站/哈维亚天然气处理厂（欧盟称单日至少 8 艘船遇袭）；布油收 90.02（+0.4%）、WTI 81.25（-0.32%）；柏林八国外长联合声明呼吁防升级，惠誉 2027 布油 80 / 高盛 2027 年底 77-79 为最强反向变量。
+</li>
+<li><strong>A 股结构轮动至消费</strong>：申万食品饮料下半年 +18%、多只消费主题基金近半年 +20%（V 型反转），科技震荡；美股周五收盘属休市场外报价，A 股下周一（12/21）开盘验证。
+</li>
+</ol>
+<h2 id="s4">二、主题演进闭环表（上期验证项 × 本窗结果）</h2>
+<div class="tw"><table><thead><tr>
+<th>上期待验证项</th>
+<th>本期裁定</th>
+<th>关键证据</th>
+</tr></thead><tbody>
+<tr>
+<td>日央行第三次加息×JGB 长端破位×套息 unwind</td>
+<td><strong>成立</strong></td>
+<td>日银 12/18 如预期加息至 1.5%（1995 年来最高）；USDJPY 161.67；美元八周连涨；套息盘 unwind 尾部待验</td>
+</tr>
+<tr>
+<td>美光 HBM 财报×存储链多空对撞</td>
+<td><strong>延续放大</strong></td>
+<td>美光 12/18 收盘 -6.22%（盘前 -10%）、闪迪 -4.38%、海力士 -3.33%；但费半日内从 -3% 收窄至微幅收跌；美银目标价 950→1100、Rosenblatt 1900→2000；HBM 2027 售罄为长期利多</td>
+</tr>
+<tr>
+<td>霍尔木兹×伊朗停火×油价溢价</td>
+<td><strong>成立·强化</strong></td>
+<td>第二艘油轮触雷；胡塞袭沙特多目标；单日≥8 船遇袭；布油 90.02；停火=柏林八国外长 + 惠誉/高盛 2027 布油 80/77-79 反向论据</td>
+</tr>
+<tr>
+<td>全球紧缩簇分化×金银震荡</td>
+<td><strong>成立</strong></td>
+<td>现货金 3657.35（周 -1.99%）、现货银 42.88（周 -2.14%）；美元八周连涨 + 鹰派簇（CBO/威廉姆斯/哈马克）；SPDR 金 +14.245 吨、iShares 银 +12.62 吨</td>
+</tr>
+<tr>
+<td>A 股结构轮动至消费/旅游</td>
+<td><strong>成立</strong></td>
+<td>食品饮料下半年 +18%（申万一级第二）、消费基金近半年 +20%、V 型反转；科技震荡</td>
+</tr>
+</tbody></table></div>
+<blockquote>新增本期判断：①「Anthropic 纳入纳指100×AI 应用/软件接棒 vs 存储硬件回调」（S 级·新增，验证 12/21 被动买盘 + 12/19 美股存储 session）；②「美债 40 年最差相对表现×10Y 跌破 4% 看涨交易」（A 级，CME 热门头寸押注 10Y 在 1 月 FOMC 前跌破 4%，验证下次 FOMC + 30Y 拍卖）。</blockquote>
+<h2 id="s5">三、有效事件清单</h2>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>事件主题</th>
+<th>分类</th>
+<th>事实摘要</th>
+<th>新增性/核心变量</th>
+<th>上市公司映射</th>
+<th>影响方向/持续性</th>
+<th>优先级/需验证事项</th>
+</tr></thead><tbody>
+<tr>
+<td>12/19 05:00</td>
+<td>美股收盘·存储链领跌</td>
+<td>S</td>
+<td>道指 +1.23%/标普 +1.46%/纳指 +1.92%；美光 -6.22%、闪迪 -4.38%、SK 海力士 -3.33%、西部数据 -3.93%</td>
+<td>存储硬件回调 vs AI 应用/软件接棒</td>
+<td>A 股存储兆易 688538/澜起 688008/江波龙 301308/佰维 688525；SK 海力士 000660.KS/三星 005930.KS</td>
+<td>短期承压，长期 HBM 利多</td>
+<td>S / 验证 12/19 美股存储 session</td>
+</tr>
+<tr>
+<td>12/19 05:00</td>
+<td>Anthropic 破 2 万亿市值</td>
+<td>S</td>
+<td>+12.78% 创收盘新高，市值首破 2 万亿（全球第七），12/21 纳入纳指100</td>
+<td>被动买盘 120-187 亿 + AI 应用接棒</td>
+<td>无直接 A 股标的（AI 软件/应用链受益）</td>
+<td>结构性·AI 叙事切换</td>
+<td>S / 验证 12/21 纳指100 纳入</td>
+</tr>
+<tr>
+<td>12/18 23:30</td>
+<td>日央行年内第三次加息</td>
+<td>S</td>
+<td>日银 12/18 如预期加息 25bp 至 1.5%（1995 年来最高）；植田称对利率节奏无预设</td>
+<td>USDJPY 161.67、套息 unwind 尾部</td>
+<td>日经/全球债/电子半导体间接承压；无直接 A 股标的</td>
+<td>紧缩最强锚·持续</td>
+<td>S / 验证下次日银会议 + JGB 拍卖</td>
+</tr>
+<tr>
+<td>12/18 22:00</td>
+<td>美联储鹰派簇（CBO+威廉姆斯）</td>
+<td>S</td>
+<td>CBO 上调 2026 GDP 至 2.6%、预计 2027 加息（Q2 联邦基金 4.5%）；威廉姆斯称利率或需再上调、AI 需求型通胀</td>
+<td>市场定价 2027/1 加息概率 85%</td>
+<td>银行高股息相对吸引力升；美债/黄金承压</td>
+<td>持续</td>
+<td>S / 验证下次 FOMC</td>
+</tr>
+<tr>
+<td>12/18 03:00</td>
+<td>霍尔木兹×胡塞袭沙特</td>
+<td>S</td>
+<td>伊朗称霍尔木兹以东第二艘油轮触雷；胡塞袭利雅得炼油厂/吉赞电站/哈维亚气处理厂；欧盟称单日≥8 船遇袭</td>
+<td>油价地缘溢价 + 停火为最强反向变量</td>
+<td>油运中远海能 600026/招商轮船 601872/中国海油 600938/油服/防务</td>
+<td>油价偏多·事件驱动</td>
+<td>S / 验证 OPEC+ + 柏林会谈</td>
+</tr>
+<tr>
+<td>12/19 06:00</td>
+<td>金银周累跌×美元八周连涨</td>
+<td>A</td>
+<td>现货金 3657.35（周 -1.99%）、现货银 42.88（周 -2.14%）；美元八周连涨（逾两年最长）；SPDR 金 +14.245 吨</td>
+<td>鹰派 + 需求疲弱 + 美元走强三重压制</td>
+<td>山东黄金 600547/银泰黄金 000975</td>
+<td>震荡偏空</td>
+<td>A / 验证下次 FOMC + 3 月欧央行</td>
+</tr>
+<tr>
+<td>12/19 07:59</td>
+<td>A 股消费接棒·食品饮料</td>
+<td>A</td>
+<td>申万食品饮料下半年 +18%（一级第二）、消费基金近半年 +20%、V 型反转</td>
+<td>市场风格再平衡 + 政策利好共振</td>
+<td>白酒/食品饮料（上期飞天茅台 1758 四连阳延续）</td>
+<td>结构轮动</td>
+<td>A / 验证板块延续 + 消费政策</td>
+</tr>
+<tr>
+<td>12/18 22:24</td>
+<td>比特币跌破 44000</td>
+<td>B</td>
+<td>比特币 -4.6% 至 43808，加密股齐跌（Strategy -6.3%、Coinbase -4.1%）；凌晨又升破 46000（+2.83%）</td>
+<td>风险偏好双向 + 期权到期负 Gamma</td>
+<td>无直接 A 股标的</td>
+<td>高波动·噪音</td>
+<td>B / 观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="s6">四、主题归纳（按交易优先级排序）</h2>
+<ol>
+<li><strong>存储硬件 vs AI 应用接棒（S）</strong>：美光收盘 -6.22% 引发存储链领跌（闪迪 -4.38%/海力士 -3.33%），但 Anthropic +12.78% 破 2 万亿、纳指 +1.92% 创 2025 年 4 月以来最大三日涨幅，AI 叙事由硬件向应用/软件切换。规避 A 股存储短期追高，关注 HBM 2027 售罄的长期利多（美银目标价 1100）。
+</li>
+<li><strong>日银加息×套息 unwind（S）</strong>：日银年内第三次加息至 1.5%（1995 年来最高），USDJPY 161.67 + 美元八周连涨（逾两年最长），全球长端利率共振 + 套息盘 unwind 尾部。映射日经/全球债/电子半导体承压。
+</li>
+<li><strong>美联储鹰派簇×金银震荡（S/A）</strong>：CBO 预计 2027 继续加息（Q2 联邦基金 4.5%）+ 威廉姆斯「需求型通胀」+ 哈马克/古尔斯比鹰派，市场定价 2027/1 加息概率 85%；金银周累跌（金 -1.99%/银 -2.14%）、美债 10Y 4.975%（周 +8.41bp）。
+</li>
+<li><strong>霍尔木兹×油价溢价（S）</strong>：第二艘油轮触雷 + 胡塞袭沙特多目标，布油 90.02/WTI 81.25；停火（柏林八国外长 + 惠誉 2027 布油 80）为最强反向变量。油运/油服/三桶油偏多对冲短仓。
+</li>
+<li><strong>A 股消费轮动（A）</strong>：食品饮料下半年 +18%、消费基金 V 型反转（近半年 +20%），科技震荡，结构轮动至消费/旅游。
+</li>
+</ol>
+<h2 id="s7">五、跨市场传导</h2>
+<div class="tw"><table><thead><tr>
+<th>海外/宏观事件</th>
+<th>美股影响</th>
+<th>港股影响</th>
+<th>A股影响</th>
+<th>传导路径</th>
+<th>强度</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td>日银加息至 1.5%×套息 unwind</td>
+<td>费半/电子承压</td>
+<td>港股科技/电子承压</td>
+<td>电子/半导体间接承压</td>
+<td>日银紧缩→套息盘 unwind→全球长端利率共振→风险资产</td>
+<td>强</td>
+<td>日经/全球债/电子承压，验证下次日银 + JGB</td>
+</tr>
+<tr>
+<td>美光 -6.22%×存储链领跌</td>
+<td>存储板块 -3%~-6%</td>
+<td>港股存储（华虹/中芯）承压</td>
+<td>兆易/澜起/江波龙/佰维短期追高风险</td>
+<td>美光需求放缓→存储景气见顶担忧→A 股映射</td>
+<td>强</td>
+<td>规避 A 股存储追高，HBM 长期利多</td>
+</tr>
+<tr>
+<td>霍尔木兹×胡塞袭沙特×布油 90.02</td>
+<td>能源 ETF +2.32%</td>
+<td>港股油气（中海油 0883）偏多</td>
+<td>油运/油服/三桶油偏多</td>
+<td>油价地缘溢价→能源链</td>
+<td>强</td>
+<td>油价偏多对冲短仓，停火为反向变量</td>
+</tr>
+<tr>
+<td>CBO 2027 加息×10Y 4.975%</td>
+<td>成长股估值承压</td>
+<td>港股成长（恒科）承压</td>
+<td>银行高股息相对吸引力升</td>
+<td>全球紧缩→长端利率上行→避险/高股息</td>
+<td>中</td>
+<td>银行/高股息相对占优</td>
+</tr>
+<tr>
+<td>Anthropic 破 2 万亿×AI 应用接棒</td>
+<td>AI 应用/软件走强</td>
+<td>港股 AI（金山/百度）受益</td>
+<td>AI 软件/应用链受益</td>
+<td>AI 叙事硬件→应用切换</td>
+<td>中</td>
+<td>关注 AI 应用/软件，规避纯硬件追高</td>
+</tr>
+<tr>
+<td>金银周累跌×美元八周连涨</td>
+<td>避险需求偏弱</td>
+<td>港股黄金股承压</td>
+<td>山东黄金/银泰黄金震荡</td>
+<td>美元走强 + 鹰派→贵金属回落</td>
+<td>中</td>
+<td>金银震荡偏空，再验紧缩压制</td>
+</tr>
+</tbody></table></div>
+<blockquote>休市场外报价：美股周五 12/18 收盘（北京时间 12/19 05:00）属场外，A 股 12/19（六）休市、下周一 12/21 开盘验证，本期不做 A 股回填定价。</blockquote>
+<h2 id="s8">六、重点交易线索</h2>
+<ul>
+<li><strong>最值得关注 3 事件</strong>：① 美光收盘 -6.22% × 存储链领跌 vs Anthropic +12.78% 破 2 万亿（AI 硬件→应用切换）；② 日银年内第三次加息至 1.5% × USDJPY 161.67 × 美元八周连涨（套息 unwind 尾部）；③ 霍尔木兹第二艘油轮触雷 × 胡塞袭沙特多目标（布油 90.02，停火为反向变量）。
+</li>
+<li><strong>最可能引发异动 3 方向</strong>：A 股存储（兆易/澜起/江波龙/佰维）开盘受美光回调拖累；油运/油服（中远海能/招商轮船/中国海油）受油价地缘溢价；银行/高股息受紧缩簇相对吸引力升。
+</li>
+<li><strong>最具持续性 3 条逻辑</strong>：HBM 2027 售罄（长期利多 vs 短期回调）；日银加息周期延续（套息 unwind 尾部风险）；美联储 2027 继续加息（CBO 定价 85%、金银承压）。
+</li>
+<li><strong>需回避方向</strong>：A 股存储短期追高（美光需求放缓 + 费半领跌）；纯硬件 AI（叙事转向应用）；高位贵金属（美元八周连涨 + 鹰派）。
+</li>
+<li><strong>低价值噪音</strong>：比特币 44000→46000 高波动；加拿大/巴西/秘鲁/土耳其/哥伦比亚等央行例行决议（与 A 股映射弱）；美国众议院新议程/古巴军事行动等政治表态。
+</li>
+</ul>
+<h2 id="s9">关注池命中（12/19 08:03）</h2>
+<blockquote>关注池未配置（watchlist.json items 为空）。</blockquote>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>布伦特原油 走势</title><polyline points="8.0,31.8 25.5,20.0 43.0,29.9 60.4,32.1 77.9,31.8 95.4,31.8 112.9,31.8 130.3,37.2 147.8,33.6 165.3,43.2 182.8,40.9 200.3,39.7 217.7,39.7 235.2,41.3 252.7,40.9 270.2,44.4 287.7,42.7 305.1,42.7 322.6,39.1 340.1,37.2 357.6,33.0 375.0,35.4 392.5,35.4 410.0,50.0" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="50.0" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">80 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">布伦特原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/19 08:03</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>黄金 走势</title><polyline points="8.0,50.0 25.5,31.9 43.0,32.4 60.4,33.9 77.9,20.0 95.4,20.0 112.9,20.0 130.3,33.8 147.8,36.5 165.3,33.8 182.8,33.5 200.3,34.6 217.7,34.6 235.2,36.3 252.7,36.1 270.2,35.0 287.7,35.4 305.1,35.4 322.6,38.0 340.1,35.8 357.6,35.0 375.0,35.0 392.5,35.0 410.0,36.6" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="36.6" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">3657.35 美元/盎司</text><text x="8" y="12" font-size="11" fill="var(--muted)">黄金（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/19 08:03</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>费半涨跌幅 走势</title><polyline points="8.0,30.3 52.7,45.7 97.3,50.0 142.0,27.7 186.7,43.1 231.3,32.8 276.0,22.5 320.7,22.6 365.3,20.0 410.0,38.2" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="38.2" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">-0.1 %</text><text x="8" y="12" font-size="11" fill="var(--muted)">费半涨跌幅（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/10 08:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/19 08:03</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>WTI 原油 走势</title><polyline points="8.0,20.0 36.7,30.9 65.4,33.9 94.1,39.1 122.9,46.7 151.6,47.3 180.3,44.5 209.0,44.5 237.7,45.9 266.4,39.1 295.1,50.0 323.9,44.5 352.6,41.8 381.3,36.4 410.0,35.7" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="35.7" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">81.25 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">WTI 原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/9 08:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/19 08:03</text></svg></div>
+<h2 id="s10">闭环命中率统计（跨窗聚合）</h2>
+<blockquote>数据源：judgments.json。净成立率 =（成立 + 0.5×部分成立）/（成立+部分成立+证伪+失效）。</blockquote>
+<div class="tw"><table><thead><tr>
+<th>维度</th>
+<th>成立</th>
+<th>部分成立</th>
+<th>证伪</th>
+<th>失效</th>
+<th>未知</th>
+<th>合计</th>
+<th>净成立率</th>
+</tr></thead><tbody>
+<tr>
+<td>全部</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<blockquote>⚠️ 样本量 0 &lt; 10，命中率仅供参考。</blockquote>
+<h2 id="s11">回测归因（判断方向 × 后续价格交叉验证）</h2>
+<div class="tw"><table><thead><tr>
+<th>裁定</th>
+<th>条数</th>
+</tr></thead><tbody>
+<tr>
+<td>正确</td>
+<td>0</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>0</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>0</td>
+</tr>
+<tr>
+<td>待核实</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p><strong>净命中率：</strong> — ｜ <strong>可归因覆盖率：</strong> —（已裁定方向且有价格基准 0/0）</p>
+<blockquote>⚠️ 已裁定样本 &lt; 5，归因结论仅供参考。</blockquote>
+</div>
+</body>
+</html>
