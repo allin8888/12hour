@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</a></li><li class="lv2"><a href="#s3">一、先看结论</a></li><li class="lv2"><a href="#s4">二、主题演进闭环表（上期 12/22 00:01 待验证项 × 本窗裁定）</a></li><li class="lv2"><a href="#s5">三、有效事件清单</a></li><li class="lv2"><a href="#s6">四、主题归纳（按交易优先级排序）</a></li><li class="lv2"><a href="#s7">五、跨市场传导</a></li><li class="lv2"><a href="#s8">六、重点交易线索</a></li><li class="lv2"><a href="#s9">关注池命中（12/22 00:23）</a></li><li class="lv2"><a href="#s10">闭环命中率统计（跨窗聚合）</a></li><li class="lv2"><a href="#s11">回测归因（判断方向 × 后续价格交叉验证）</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<p><strong>生成时间：</strong> 2026-12-22 00:23（北京时间，增量收敛窗口）</p>
+<p><strong>覆盖区间：</strong> 2026-12-22 00:01 → 2026-12-22 00:23（增量窗口 22 分钟，依据 memory.md 上次执行时刻 00:01；名义 12h 窗口收敛为「上次执行 → 现在」）</p>
+<p><strong>模板版本：</strong> v3（〇、30 秒行动卡 + 原六节）</p>
+<p><strong>已读取来源：</strong> 新浪财经（in-window 17）/ 东方财富（in-window 3）/ 富途牛牛（in-window 12）/ 同花顺（in-window 1）；⚠️ 华尔街见闻本窗 0 条（源级不可达，未采集时段不作「无新闻」判读）</p>
+<p><strong>统计：</strong> fetched=480 条，inWindow=33 条；condense2 v3 近似归并后 27 事件（nearMerged 1），multiSource 5，priority 15 / singleSourceLowKW 12；事件库 ingest +27（events_202612，win_label 12/22 00:23 断言 PASS）</p>
+<p><strong>oldest 覆盖校验：</strong> 窗口起点 00:01 极近，五源 oldest（新浪 22:31 / 同花顺 20:09 / 东财 18:10 / 富途 20:02）均早于窗口起点，in-window 条数完整，无翻页缺口；华尔街见闻 0 条为源不可达。</p>
+<p><strong>跨时段标注：</strong> 本窗 = 12/21 美东 08:00-08:23（美东盘前，常规时段未开）+ 北京凌晨 00:01-00:23；上期美股 12/21 盘前报价（Alphabet +4% / 甲骨文 +5.8% / 纳指期指 +0.70%）与 12/22 众院 AI 管制表决，均落 <strong>12/21 美东 09:30（北京 12/22 21:30）常规开盘</strong> 验证；休市场外报价禁止回填定价。</p>
+<h2 id="s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</h2>
+<ol>
+<li><strong>以伊×美伊地缘通道 → 油运/油气/战争险</strong>：以色列新总理埃森科特 12/22 访美会晤特朗普，议程以伊朗+加沙为主（3 源多源）→ 盯 中国海油(600938)/中远海能(600026)/招商轮船(601872) → 验证 12/22 会晤结果 + 吉赞港通航边际 + 红海战争险保费。
+</li>
+<li><strong>上期决策卡挂起项（油价偏多×AI 应用接棒 vs 紧缩簇压金银算力）→ 维持挂起</strong>：本窗 22 分钟无新增油价/算力证据 → 盯 布伦特~90 / 兆易创新(688538) 不追高 → 验证 12/21 美股常规时段（北京 12/22 21:30）+ 12/24 财报季。
+</li>
+</ol>
+<blockquote>本窗无 S 级事件；B 级以下（AT&amp;T 75M 网安投入、西班牙 600 亿发债、委内瑞拉重返欧盟 GSP 等）不进卡。</blockquote>
+<h2 id="s3">一、先看结论</h2>
+<ol>
+<li><strong>本窗为 22 分钟增量薄窗，无 S 级新增交易事件</strong>：33 条快讯归并 27 事件，仅「以色列新总理访美谈伊朗」达 A 级（3 源），其余为国际/欧洲 B 级事件，多数对 A/港/H 无直接可交易映射。
+</li>
+<li><strong>地缘主线（美以×伊朗 + 俄乌）小幅延续</strong>：埃森科特访美议程聚焦伊朗与加沙；俄袭致乌克兰苏梅/捷尔诺波尔大规模停电；俄外情局称英法通话记录印证「迈向对俄战争」。均未升级出窗，属跟踪项非触发项。
+</li>
+<li><strong>上期（12/22 00:01 班）待验证项全部延续待验，无一在本窗闭环</strong>：12/21 美股常规时段开盘验证、12/22 众院 AI 管制表决、吉赞港通航边际，证据均未到，维持「证据不足」。
+</li>
+<li><strong>公司事件</strong>：欧盟无条件批准丰田/戴姆勒卡车/沃尔沃对燃料电池合资企业 Cellcentric 的收购控制（欧洲氢能产业链整合）；FCC：AT&amp;T 同意 ≥7500 万美元网安投入并向美财政部自愿缴纳 1500 万美元（网安 ETF 盘中创新高呼应）。
+</li>
+<li><strong>数据完整性</strong>：华尔街见闻本窗 0 条（源级不可达），统计行已如实标注；事件库 ingest +27 断言通过。
+</li>
+</ol>
+<h2 id="s4">二、主题演进闭环表（上期 12/22 00:01 待验证项 × 本窗裁定）</h2>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>上期待验证项</th>
+<th>本窗裁定</th>
+<th>证据</th>
+</tr></thead><tbody>
+<tr>
+<td>①</td>
+<td>美股 12/21 盘前报价（Alphabet +4% / 甲骨文 +5.8% / 纳指期指 +0.70%）→ 12/21 常规开盘验证</td>
+<td><strong>延续待验</strong></td>
+<td>本窗（美东 08:00-08:23 盘前）无常规时段报价，未到验证时点</td>
+</tr>
+<tr>
+<td>②</td>
+<td>12/22 众院 AI 芯片出口管制表决</td>
+<td><strong>证据不足</strong></td>
+<td>本窗无众院表决快讯</td>
+</tr>
+<tr>
+<td>③</td>
+<td>吉赞港通航 / 红海保费边际（中东油运 S 线）</td>
+<td><strong>延续待验</strong></td>
+<td>本窗无红海新增袭击/通航事件</td>
+</tr>
+<tr>
+<td>④</td>
+<td>油价偏多决策卡（布油 ~90）</td>
+<td><strong>证据不足·挂起</strong></td>
+<td>本窗无油价新证据，维持净价裁定挂起</td>
+</tr>
+</tbody></table></div>
+<h2 id="s5">三、有效事件清单</h2>
+<p>仅列 S、A、B 级事件；同主题重复快讯必须合并。</p>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>事件主题</th>
+<th>分类</th>
+<th>事实摘要（不照抄）</th>
+<th>新增性/核心变量</th>
+<th>上市公司映射（含逻辑）</th>
+<th>影响方向/持续性</th>
+<th>优先级/需验证事项</th>
+</tr></thead><tbody>
+<tr>
+<td>00:11-00:22</td>
+<td>以色列新总理埃森科特访美会晤特朗普</td>
+<td>地缘/国际</td>
+<td>12/22 议程：调整美以关系、恢复常态沟通，重点磋商伊朗与加沙问题（3 源：新浪/同花顺/东财，富途 2 条摘要）</td>
+<td>新总理首次访美、伊朗为主要议题</td>
+<td>无直接标的；油运/油气/网安情绪间接（中国海油 600938、中远海能 600026、招商轮船 601872）</td>
+<td>中性偏紧（地缘），若会谈失控升级则油价上行</td>
+<td><strong>A</strong>；需验证 12/22 会晤结果、是否重启对伊制裁</td>
+</tr>
+<tr>
+<td>00:10</td>
+<td>欧盟批准丰田/戴姆勒/沃尔沃控制 Cellcentric 合资</td>
+<td>公司/产业</td>
+<td>欧盟委员会无条件批准三巨头对燃料电池合资企业 Cellcentric 的共同收购控制</td>
+<td>欧洲氢能重卡产业链控制权归拢</td>
+<td>无 A/港直接标的；欧洲氢能主题（跟踪）</td>
+<td>中性，事件性</td>
+<td>B</td>
+</tr>
+<tr>
+<td>00:06</td>
+<td>FCC：AT&amp;T 网安投入 ≥7500 万美元 + 自愿缴美财政部 1500 万</td>
+<td>公司/监管</td>
+<td>AT&amp;T 同意网络安全与数据安全增强投入，另向财政部缴纳 1500 万美元</td>
+<td>美网安监管成本上行</td>
+<td>AT&amp;T（T.N）；美股网安 ETF 盘中创新高（00:20 新浪）呼应</td>
+<td>偏多网安板块，一次性+持续投入</td>
+<td>B；需验证更多美企网安合规支出</td>
+</tr>
+<tr>
+<td>00:03</td>
+<td>俄袭致乌克兰苏梅/捷尔诺波尔大规模停电</td>
+<td>地缘/俄乌</td>
+<td>乌克兰能源公司称俄袭击导致两地大规模停电</td>
+<td>战事能量袭升级</td>
+<td>无直接标的；欧洲天然气/电力情绪（跟踪）</td>
+<td>中性偏紧，事件脉冲</td>
+<td>B；需验证冬季供暖季袭扰频率</td>
+</tr>
+<tr>
+<td>00:03</td>
+<td>俄外情局：英法通话记录印证「迈向对俄战争」</td>
+<td>地缘/叙事</td>
+<td>俄方称获信息印证网传英法领导人通话内容（单源·俄方口径）</td>
+<td>叙事升级、非事实升级</td>
+<td>无</td>
+<td>低，待核实</td>
+<td>B（低价值，单源叙事）</td>
+</tr>
+<tr>
+<td>00:21</td>
+<td>西班牙 2027 年计划净发债 600 亿欧元</td>
+<td>欧洲债市</td>
+<td>西班牙财政部公布 2027 净发债 600 亿欧元</td>
+<td>欧元区财政/供给边际</td>
+<td>无直接标的</td>
+<td>中性（计划性披露）</td>
+<td>B</td>
+</tr>
+</tbody></table></div>
+<blockquote>其余单源低关键词事件（委内瑞拉重返欧盟 GSP 关税优惠、墨西哥比索升值 1%、乌克兰央行任命第一副行长、摩根大通美元长期跌势观点等）无交易价值，不进表。</blockquote>
+<h2 id="s6">四、主题归纳（按交易优先级排序）</h2>
+<ol>
+<li><strong>美以×伊朗地缘通道（A，跟踪）</strong>：新总理首访 + 伊朗为主要议题；与上期中东 S 线（红海/吉赞港）同向叠加，升级则油运/油气/战争险受益。本窗无实质升级。
+</li>
+<li><strong>美网安监管成本上行（B）</strong>：AT&amp;T 75M+15M 案 + 网安 ETF 创新高；网安主题自 12/21 班量子/后量子密码爆发后延续，本窗为监管侧注脚。
+</li>
+<li><strong>欧洲产业链与财政杂项（B，低价值）</strong>：Cellcentric 氢能整合、西班牙发债、比利时大选推迟财政整顿（惠誉）、委内瑞拉 GSP 关税。均无直接可交易映射，仅跟踪。
+</li>
+<li><strong>俄乌能源袭扰（B）</strong>：乌大规模停电 + 俄方叙事升级；事件脉冲型，不建仓。
+</li>
+</ol>
+<h2 id="s7">五、跨市场传导</h2>
+<div class="tw"><table><thead><tr>
+<th>海外/宏观事件</th>
+<th>美股影响</th>
+<th>港股影响</th>
+<th>A股影响</th>
+<th>传导路径</th>
+<th>强度</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td>以总理访美谈伊朗</td>
+<td>若会谈失控 → 油/油运/防务上行，压避险</td>
+<td>油气链（中国海洋石油等）情绪跟涨</td>
+<td>中国海油/中远海能/招商轮船 + 军工</td>
+<td>地缘→原油→油运保费</td>
+<td>中（待 12/22 结果）</td>
+<td>跟踪，未触发</td>
+</tr>
+<tr>
+<td>俄袭乌致大规模停电</td>
+<td>天然气/电力期货脉冲</td>
+<td>弱</td>
+<td>弱</td>
+<td>能源供给</td>
+<td>低</td>
+<td>事件脉冲</td>
+</tr>
+<tr>
+<td>AT&amp;T 网安监管支出 + 网安 ETF 新高</td>
+<td>网安板块偏多</td>
+<td>网安概念（电科网安等）间接</td>
+<td>网安/数据要素</td>
+<td>监管成本→网安需求</td>
+<td>低-中</td>
+<td>延续上期主题</td>
+</tr>
+</tbody></table></div>
+<h2 id="s8">六、重点交易线索</h2>
+<ul>
+<li><strong>最值得关注（1-2 事件）</strong>：以色列 12/22 会晤特朗普结果（本窗唯一 A 级，落地即重定价地缘油运链）；上期美股盘前报价的常规开盘验证（落 12/21 美东 09:30）。
+</li>
+<li><strong>最可能引发异动（2 方向）</strong>：① 若以×伊会谈破裂或美重启对伊制裁 → 油价/油运跳升；② 12/21 美股常规时段若证实盘前涨幅（Alphabet/甲骨文）→ AI 应用接棒主线延续。
+</li>
+<li><strong>最具持续性（2 条逻辑）</strong>：① 美网安监管支出上行（AT&amp;T 案为代表，ETF 新高佐证）；② 中东油运 S 线（上期 ①，本窗无新证据，维持跟踪）。
+</li>
+<li><strong>需回避方向</strong>：单源叙事类（俄外情局「英法迈向对俄战争」）不作交易依据；本窗 B 级杂项（西班牙发债、委内瑞拉 GSP）无映射。
+</li>
+<li><strong>低价值噪音</strong>：乌克兰央行人事任命、墨西哥比索 1% 升值（单源）、摩根大通美元观点（无操作变量）。
+</li>
+</ul>
+<h2 id="s9">关注池命中（12/22 00:23）</h2>
+<blockquote>关注池未配置（watchlist.json items 为空）。用 <code>python watchlist.py add --name X --code Y --keywords ...</code> 添加。</blockquote>
+<h2 id="s10">闭环命中率统计（跨窗聚合）</h2>
+<blockquote>数据源：judgments.json（权威判断库单一源）。净成立率 =（成立 + 0.5×部分成立）/（成立+部分成立+证伪+失效）。</blockquote>
+<div class="tw"><table><thead><tr>
+<th>维度</th>
+<th>成立</th>
+<th>部分成立</th>
+<th>证伪</th>
+<th>失效</th>
+<th>未知</th>
+<th>合计</th>
+<th>净成立率</th>
+</tr></thead><tbody>
+<tr>
+<td>全部</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<blockquote>⚠️ 样本量 0 &lt; 10，命中率仅供参考，不宜过度解读（待积累更多窗口）。</blockquote>
+<h2 id="s11">回测归因（判断方向 × 后续价格交叉验证）</h2>
+<blockquote>口径：方向须显式提供（judgment.direction / overrides），否则标「待核实」；基准价取&lt;=决策窗最后一点，前视价取其后第一点；unit=% 的序列按百分点差（pp），其余 move=（前视-基准）/基准；|move|&lt;=0.3% 记「中性」。价格序列为快讯单源（待核实），归因仅供交叉参考。</blockquote>
+<div class="tw"><table><thead><tr>
+<th>裁定</th>
+<th>条数</th>
+</tr></thead><tbody>
+<tr>
+<td>正确</td>
+<td>0</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>0</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>0</td>
+</tr>
+<tr>
+<td>待核实</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p><strong>净命中率（正确/(正确+错误)）：</strong> — ｜ <strong>可归因覆盖率：</strong> —（已裁定方向且有价格基准 0/0）</p>
+<blockquote>⚠️ 已裁定样本 &lt; 5，归因结论仅供参考，不宜过度解读。</blockquote>
+</div>
+</body>
+</html>
