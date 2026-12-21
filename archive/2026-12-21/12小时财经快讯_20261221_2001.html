@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</a></li><li class="lv2"><a href="#s3">一、先看结论（≤5 条）</a></li><li class="lv2"><a href="#s4">二、主题演进闭环表（上期 12/21 08:01 待验证项 × 本窗裁定）</a></li><li class="lv2"><a href="#s5">三、有效事件清单（S/A/B，8 列，映射并入列）</a></li><li class="lv2"><a href="#s6">四、主题归纳（按交易优先级排序）</a></li><li class="lv2"><a href="#s7">五、跨市场传导</a></li><li class="lv2"><a href="#s8">六、重点交易线索</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<ul>
+<li><strong>生成时间</strong>：2026-12-21 20:01 CST（UTC+8）
+</li>
+<li><strong>覆盖区间</strong>：2026-12-21 08:01 → 2026-12-21 20:01（12h，单交易日 12/21 周一；跨时段组合 = A股/港股 12/21 实收 + 美股 12/21 盘前（北京 20:00-22:00），常规时段落 12/22 验证）
+</li>
+<li><strong>已读取来源</strong>：新浪财经（1323 条）/ 东方财富（605 条）/ 富途（260 条）——<strong>3 源有效</strong>；⚠️ 同花顺 0 条（本窗未采到）/ 华尔街见闻 0 条（源级不可达·连续第 14 窗，wscn_win.txt 0 字节）
+</li>
+<li><strong>统计</strong>（照抄 condense2 输出）：rawRows <strong>2191</strong> → mergedEvents <strong>1992</strong>（去重丢弃 199，去重率 9.1%）；multiSource <strong>185</strong> 组 / nearMerged <strong>49</strong>；priority <strong>1354</strong> / singleSourceLowKW <strong>638</strong>
+</li>
+<li><strong>oldest 覆盖校验</strong>：新浪/东财 oldest 早于 08:01 全窗覆盖；富途 oldest 08:06（晚 5min，轻微缺口）；同花顺/华尔街见闻 本窗 0 条（源级不可达，未采集时段不作「无新闻」判读，落 12/22 验证）
+</li>
+</ul>
+<blockquote><strong>关注池命中（路线B，watchlist）</strong>：未配置（watchlist.json items 为空）→ 本期无命中。<br><strong>闭环命中率统计（跨窗聚合）</strong>：样本 0（judgments.json 未积累，S/A/B 全 0，净成立率 —）。样本 0 &lt; 10，仅供参考，不宜过度解读。</blockquote>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>布伦特原油 走势</title><polyline points="8.0,31.8 23.5,20.0 38.9,29.9 54.4,32.1 69.8,31.8 85.3,31.8 100.8,31.8 116.2,37.2 131.7,33.6 147.2,43.2 162.6,40.9 178.1,39.7 193.5,39.7 209.0,41.3 224.5,40.9 239.9,44.4 255.4,42.7 270.8,42.7 286.3,39.1 301.8,37.2 317.2,33.0 332.7,35.4 348.2,35.4 363.6,50.0 379.1,31.8 394.5,35.4 410.0,29.9" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="29.9" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">91 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">布伦特原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/21 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>黄金 走势</title><polyline points="8.0,50.0 23.5,41.5 38.9,41.7 54.4,42.4 69.8,35.9 85.3,35.9 100.8,35.9 116.2,42.4 131.7,43.6 147.2,42.4 162.6,42.2 178.1,42.8 193.5,42.8 209.0,43.6 224.5,43.5 239.9,42.9 255.4,43.1 270.8,43.1 286.3,44.4 301.8,43.3 317.2,42.9 332.7,42.9 348.2,42.9 363.6,43.7 379.1,20.0 394.5,43.8 410.0,43.3" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="43.3" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">3680 美元/盎司</text><text x="8" y="12" font-size="11" fill="var(--muted)">黄金（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/21 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>碳酸锂 走势</title><polyline points="8.0,43.0 36.7,42.4 65.4,42.4 94.1,42.4 122.9,50.0 151.6,50.0 180.3,41.0 209.0,36.2 237.7,36.2 266.4,22.9 295.1,24.9 323.9,20.0 352.6,20.0 381.3,23.1 410.0,22.7" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="22.7" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">91600 元/吨</text><text x="8" y="12" font-size="11" fill="var(--muted)">碳酸锂（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/21 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>美债10Y 走势</title><polyline points="8.0,49.9 26.3,21.3 44.5,49.9 62.8,26.0 81.1,49.9 99.4,49.9 117.6,49.9 135.9,20.0 154.2,49.8 172.5,21.0 190.7,49.9 209.0,49.9 227.3,21.2 245.5,49.9 263.8,23.5 282.1,49.7 300.4,49.7 318.6,21.9 336.9,21.8 355.2,49.8 373.5,49.8 391.7,41.4 410.0,50.0" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="50.0" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">0.01 %</text><text x="8" y="12" font-size="11" fill="var(--muted)">美债10Y（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/21 20:01</text></svg></div>
+<hr>
+<h2 id="s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</h2>
+<ol>
+<li><strong>中东红海×霍尔木兹升级 → 油运/三桶油/战争险</strong>：胡塞 3 行动 + IRGC 2 油轮触雷 + 布油~$90 → 盯 中远海能(600026)/招商轮船(601872)/中国海油(600938) → 验证 12/22 美股开盘 + 吉赞港通航 + 红海战争险保费。
+</li>
+<li><strong>美参院 AI 芯片出口管制 → 国产算力/网安/半导体设备</strong>：AI Overwatch+Chip Security+MATCH 通过 + 3 日企入实体清单 → 盯 电科网安(002268)/寒武纪(688256)/中芯国际(0981.HK) → 验证 12/22 众院表决 + 日荷韩同步收紧设备管控。
+</li>
+<li><strong>量子/后量子密码概念爆发 → 量子密码/网安</strong>：微软迁移提前 2 年 + 港金管局设量子金融专家小组 → 盯 国盾量子(688033)/海能达(002583)/太极股份(002368) → 验证 12/22 A股 + 国内抗量子算法标准。
+</li>
+</ol>
+<h2 id="s3">一、先看结论（≤5 条）</h2>
+<ol>
+<li><strong>S｜中东红海×霍尔木兹再升级（本窗最强主线）</strong>：胡塞 3 次军事行动打击吉赞港（<strong>1 死 2 伤</strong>）/利雅得 5 号输油泵站/沙特天然气公司 + IRGC 2 油轮霍尔木兹触雷爆炸 + 伊朗副外长「军舰与军事装备禁通行霍尔木兹」；<strong>布油 ~$90（周 +6%、YTD +49%）</strong> 但盘中因「伊拉克引美企重返、或破坏 OPEC 减产」利空直线跳水。
+</li>
+<li><strong>A｜美参院一致通过 AI 芯片出口管制法案</strong>（AI Overwatch Act + Chip Security Act + MATCH 法案整合）→ 12/21 众院表决 + 150 天盟友管制对齐（日/荷/韩同步收紧设备）+ 3 家日企（Ubitus 等）入实体清单；中方外交部「坚决反对泛化国家安全·保护中国企业正当权益」。国产算力/网安/半导体设备替代逻辑强化。
+</li>
+<li><strong>A｜A股 12/21 实收（结构分化·非普涨）</strong>：沪指 <strong>+0.12%（3624.26）</strong> / 深成指 <strong>+1.03%（10833.03）</strong> / 创业板指 <strong>+1.15%（2365.32）</strong> / 科创50 <strong>-1.04%（1329.98）</strong>；成交 <strong>~1.37 万亿</strong>、<strong>92 股涨停</strong>；软件/网络安全/量子/军工/AI 应用强，<strong>贵金属弱（赤峰黄金 -8%）</strong>。
+</li>
+<li><strong>A｜港股 12/21 实收（AI 应用接棒）</strong>：恒指 <strong>+0.95%（22214.80）</strong> / 恒科 <strong>+2.53%（3642.78）</strong>，成交 <strong>1796 亿港元</strong>；AI 应用（深演智能 +67% / MINIMAX +13% / 智谱 +11% / 快手 +12%）+ 造车新势力（小鹏 +13% / 蔚来 +10%）领涨，黄金股普跌。
+</li>
+<li><strong>B｜美股 12/21 盘前（北京 20:00，常规时段未开·落 12/22 验证）</strong>：三大期指齐涨（道指 +0.35% / 标普 +0.57% / 纳指 +0.70%）；Alphabet 盘前 +4%（Gemini Helium 模型）/ 甲骨文 +5.8% / 英伟达 +2.6%（130 亿收购 Hugging Face 转欧盟审查）；Anthropic 盘前 -3%（纳入纳指100 前遇研究封锁抵制潮）。
+</li>
+</ol>
+<h2 id="s4">二、主题演进闭环表（上期 12/21 08:01 待验证项 × 本窗裁定）</h2>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>上期待验证项</th>
+<th>本窗裁定</th>
+<th>证据</th>
+</tr></thead><tbody>
+<tr>
+<td>①</td>
+<td>中东红海×霍尔木兹升级</td>
+<td><strong>成立·强化</strong></td>
+<td>吉赞港 1 死 2 伤 + 利雅得 5 号泵站 + 沙特天然气 + IRGC 2 油轮触雷 + 布油~$90（多源）</td>
+</tr>
+<tr>
+<td>②</td>
+<td>Fed 2027/1 加息定价</td>
+<td><strong>成立·强化</strong></td>
+<td>CME FedWatch 2027/1 加息 25bp 概率 83.8% / 3 月累计 50bp 58.1%（双源）+ 美债 10Y 维持 ~5%；Trump 反向喊降息 3 点拉锯</td>
+</tr>
+<tr>
+<td>③</td>
+<td>12/21 开盘验证簇</td>
+<td><strong>成立</strong></td>
+<td>LPR 09:15 连续 19 月不变（1 年 3.00%/5 年+ 3.50%）+ 纳指100 调仓生效 + 解禁 + QDII ETF 10:30 复牌</td>
+</tr>
+<tr>
+<td>④</td>
+<td>美芯片出口管制法案</td>
+<td><strong>成立·强化</strong></td>
+<td>参院一致通过三法案 + 3 日企入实体清单 + 中方「坚决保护企业正当权益」回应</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>尊界 V800 召回 + 蔚来 NIO Day</td>
+<td><strong>蔚来端成立</strong></td>
+<td>NIO 9866.HK +10.05%、李斌「有信心实现全年 Non-GAAP 盈利」；尊界召回本窗无新增</td>
+</tr>
+<tr>
+<td>⑥</td>
+<td>寿险分红险利率 -25bp</td>
+<td><strong>无新增</strong></td>
+<td>本窗未见新证据</td>
+</tr>
+<tr>
+<td>⑦</td>
+<td>A股杠铃/多赛道均衡共识</td>
+<td><strong>实收印证</strong></td>
+<td>沪指+0.12% vs 创业板+1.15%/科创-1.04%，结构分化非普涨，科技+军工+软件强</td>
+</tr>
+</tbody></table></div>
+<h2 id="s5">三、有效事件清单（S/A/B，8 列，映射并入列）</h2>
+<div class="tw"><table><thead><tr>
+<th>级别</th>
+<th>事件</th>
+<th>时间</th>
+<th>来源</th>
+<th>影响板块</th>
+<th>映射标的</th>
+<th>闭环判定</th>
+<th>交易价值</th>
+</tr></thead><tbody>
+<tr>
+<td>S</td>
+<td>胡塞 3 行动袭吉赞港(1死2伤)+利雅得5号泵站+沙特天然气；IRGC 2 油轮霍尔木兹触雷爆炸</td>
+<td>12/21</td>
+<td>新浪+东财+富途(多源)</td>
+<td>油运/三桶油/战争险</td>
+<td>中远海能600026/招商轮船601872/中国海油600938</td>
+<td>成立·强化</td>
+<td>高</td>
+</tr>
+<tr>
+<td>S</td>
+<td>布油~$90(周+6%·YTD+49%)，盘中因伊拉克引美企重返利空回落</td>
+<td>12/21</td>
+<td>富途</td>
+<td>原油</td>
+<td>中国海油/中远海能</td>
+<td>延续</td>
+<td>高</td>
+</tr>
+<tr>
+<td>A</td>
+<td>美参院一致通过 AI 芯片出口管制法案(AI Overwatch+Chip Security+MATCH)→众院 12/21 表决</td>
+<td>12/21</td>
+<td>东财+新浪</td>
+<td>国产算力/网安/半导体设备</td>
+<td>电科网安002268/寒武纪688256/中芯国际0981.HK</td>
+<td>成立·强化</td>
+<td>高</td>
+</tr>
+<tr>
+<td>A</td>
+<td>3 家日企(Ubitus 等)因涉 AI 半导体转卖入美实体清单</td>
+<td>12/21</td>
+<td>东财</td>
+<td>日半导体/国产替代</td>
+<td>国产算力链</td>
+<td>新增</td>
+<td>中高</td>
+</tr>
+<tr>
+<td>A</td>
+<td>微软抗量子迁移提前 2 年(2033→2027 底)+港金管局设量子金融专家小组</td>
+<td>12/21</td>
+<td>东财+新浪</td>
+<td>量子/后量子密码</td>
+<td>国盾量子688033/电科网安002268</td>
+<td>新增</td>
+<td>中高</td>
+</tr>
+<tr>
+<td>A</td>
+<td>量子科技概念涨停潮(海能达 3 连板/安恒·三未信安·三六零·太极股份涨停)</td>
+<td>12/21</td>
+<td>新浪</td>
+<td>量子/网安</td>
+<td>海能达002583/太极股份002368</td>
+<td>强化</td>
+<td>中</td>
+</tr>
+<tr>
+<td>A</td>
+<td>A股 12/21 实收(沪指+0.12%/创业板+1.15%/科创50-1.04%,成交~1.37万亿,92 股涨停)</td>
+<td>12/21</td>
+<td>富途</td>
+<td>A股大盘</td>
+<td>宽基/科创</td>
+<td>实收印证</td>
+<td>中</td>
+</tr>
+<tr>
+<td>A</td>
+<td>港股 12/21 实收(恒指+0.95%/恒科+2.53%,成交 1796 亿港元)</td>
+<td>12/21</td>
+<td>新浪+东财</td>
+<td>港股</td>
+<td>恒科/中概互联</td>
+<td>实收印证</td>
+<td>中</td>
+</tr>
+<tr>
+<td>A</td>
+<td>AI 应用股大涨(深演智能+67%/MINIMAX+13%/智谱+11%/快手+12%/小鹏+13%)</td>
+<td>12/21</td>
+<td>新浪</td>
+<td>港股AI/中概</td>
+<td>快手01024.HK/阿里09988.HK/腾讯</td>
+<td>新增</td>
+<td>中高</td>
+</tr>
+<tr>
+<td>A</td>
+<td>英伟达 130 亿美元收购 Hugging Face → 转欧盟统一审查</td>
+<td>12/21</td>
+<td>新浪+东财</td>
+<td>AI开源生态/NVDA</td>
+<td>英伟达(NVDA)</td>
+<td>新增</td>
+<td>中</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Trump 拟解雇 Fed 理事 Cook + 喊降息 3 点 vs CME 1 月加息 83.8%</td>
+<td>12/21</td>
+<td>东财</td>
+<td>美元/美债/高beta成长</td>
+<td>美债/黄金</td>
+<td>成立·强化</td>
+<td>中高</td>
+</tr>
+<tr>
+<td>B</td>
+<td>三星明年 HBM 份额 40% 超 SK 海力士 37%(Counterpoint)</td>
+<td>12/21</td>
+<td>东财</td>
+<td>存储/HBM</td>
+<td>SK海力士/三星</td>
+<td>新增</td>
+<td>中</td>
+</tr>
+<tr>
+<td>B</td>
+<td>美 2027 DRAM ASP +40.9%(Omdia)+ 阿里/字节/腾讯拟缩减三星·海力士长期存储合同</td>
+<td>12/21</td>
+<td>东财+新浪</td>
+<td>存储</td>
+<td>存储链</td>
+<td>延续</td>
+<td>中</td>
+</tr>
+<tr>
+<td>B</td>
+<td>美 10Y ~4.5-5.0% 企稳区间(瑞银)+ 美债 10Y</td>
+<td>12/21</td>
+<td>新浪</td>
+<td>利率</td>
+<td>美债</td>
+<td>成立</td>
+<td>中</td>
+</tr>
+<tr>
+<td>B</td>
+<td>日元 USDJPY 161.26 + 前日银官员「明年加息至 2.0%·37 年最高」</td>
+<td>12/21</td>
+<td>富途</td>
+<td>日元套息</td>
+<td>日元多头</td>
+<td>延续</td>
+<td>中</td>
+</tr>
+<tr>
+<td>B</td>
+<td>比特币跌破 $45000（日内 -3.09%）</td>
+<td>12/21</td>
+<td>东财</td>
+<td>加密</td>
+<td>BTC</td>
+<td>延续</td>
+<td>中</td>
+</tr>
+<tr>
+<td>B</td>
+<td>MMLC 电池级碳酸锂 -850 元/吨至 91600</td>
+<td>12/21</td>
+<td>东财</td>
+<td>锂电</td>
+<td>赣锋002460/天齐002466</td>
+<td>延续</td>
+<td>低</td>
+</tr>
+<tr>
+<td>B</td>
+<td>LPR 1 年 3.00%/5 年+ 3.50%，连续 19 个月不变</td>
+<td>12/21</td>
+<td>东财</td>
+<td>利率</td>
+<td>银行/地产</td>
+<td>印证</td>
+<td>低</td>
+</tr>
+<tr>
+<td>B</td>
+<td>世行上调 2026 中国经济增速预期至 4.5%(+0.1pp)</td>
+<td>12/21</td>
+<td>新浪</td>
+<td>中国宏观</td>
+<td>内需</td>
+<td>新增</td>
+<td>低</td>
+</tr>
+</tbody></table></div>
+<h2 id="s6">四、主题归纳（按交易优先级排序）</h2>
+<ol>
+<li><strong>中东红海×霍尔木兹升级（S）</strong>：胡塞吉赞港/利雅得/天然气 + IRGC 油轮触雷 + 伊朗「禁通行」，布油~$90；伊拉克引美企利空为短线回落变量，油运/三桶油/战争险映射最直接。
+</li>
+<li><strong>美 AI 芯片出口管制 → 国产替代（A）</strong>：参院三法案 + 日企实体清单 + 中方回应，国产算力/网安/半导体设备为承接方向。
+</li>
+<li><strong>量子/后量子密码（A）</strong>：微软提前 2 年 + 港金管局专家小组 + A股涨停潮，主题催化密集。
+</li>
+<li><strong>AI 应用/互联网反弹（A）</strong>：港股 AI 应用 + 造车新势力领涨，AI 叙事由硬件切向应用端。
+</li>
+<li><strong>Fed/Trump 拉锯 × 高 beta 成长（A）</strong>：Trump 施压降息 vs CME 加息定价，美债 10Y~5%，成长估值承压、科创50 -1.04% 印证。
+</li>
+<li><strong>存储 HBM（B）</strong>：三星份额反超 + DRAM ASP 上调 vs 现货回落 + 中美缩减长期合同，多空拉锯。
+</li>
+<li><strong>日元套息（B）</strong>：USDJPY 161.26 + 日银明年 2.0% 预期，套息 unwind 尾部风险延续。
+</li>
+</ol>
+<h2 id="s7">五、跨市场传导</h2>
+<div class="tw"><table><thead><tr>
+<th>海外/宏观事件</th>
+<th>美股影响</th>
+<th>港股影响</th>
+<th>A股影响</th>
+<th>传导路径</th>
+<th>强度</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td>美参院 AI 芯片管制</td>
+<td>美/日半导体承压</td>
+<td>港股科技中性</td>
+<td>国产算力/网安替代强化</td>
+<td>管制→国产替代</td>
+<td>强</td>
+<td>中美科技脱钩加码</td>
+</tr>
+<tr>
+<td>中东红海升级</td>
+<td>布油~$90 承压</td>
+<td>油气/油运</td>
+<td>中远海能/中国海油</td>
+<td>地缘→油价</td>
+<td>强</td>
+<td>油运/三桶油</td>
+</tr>
+<tr>
+<td>量子/后量子密码</td>
+<td>NVDA 盘前+</td>
+<td>港股AI</td>
+<td>A股量子涨停潮</td>
+<td>微软提前+港金管局</td>
+<td>中</td>
+<td>量子主题</td>
+</tr>
+<tr>
+<td>美联储紧缩</td>
+<td>高beta成长承压</td>
+<td>恒科</td>
+<td>科创50 -1.04%</td>
+<td>利率→成长估值</td>
+<td>中</td>
+<td>成长 vs 价值分化</td>
+</tr>
+<tr>
+<td>日银加息+日元弱</td>
+<td>日元套息 unwind</td>
+<td>中性</td>
+<td>套息平仓尾部风险</td>
+<td>套息→全球流动性</td>
+<td>中</td>
+<td>延续待验</td>
+</tr>
+</tbody></table></div>
+<h2 id="s8">六、重点交易线索</h2>
+<ul>
+<li><strong>最值得关注（3）</strong>：① 中东红海×霍尔木兹（油运/三桶油/战争险）；② 美 AI 芯片管制→国产算力/网安；③ 量子/后量子密码概念。
+</li>
+<li><strong>最可能引发异动（3 方向）</strong>：① 12/22 众院 AI 管制表决 + 日荷韩设备收紧；② 12/22 美股常规时段 + 12/24 财报季（IBM 等）；③ 吉赞港通航/红海保费边际。
+</li>
+<li><strong>最具持续性（3 条逻辑）</strong>：① 油价 YTD +49% 的地缘溢价 vs 伊拉克供应端利空的拉锯；② 中美科技脱钩下的国产替代长逻辑；③ 后量子密码迁移窗口压缩（2027 底）。
+</li>
+<li><strong>需回避方向</strong>：贵金属（本窗走弱·赤峰黄金 -8%）；高 beta 成长（紧缩压制）；面值退市地产股（金科 0.46 元等 5 只集体跌停）。
+</li>
+<li><strong>低价值噪音</strong>：多数 A 股回购/增持/质押/注销个股公告（无独立交易价值）。
+</li>
+</ul>
+<hr>
+<blockquote><strong>跨时段标注</strong>：本窗 = 12/21 周一单日（A股/港股 12/21 实收 + 美股 12/21 盘前 北京 20:00-22:00）；美股常规时段落 <strong>12/22 22:30（北京）</strong> 开盘 + <strong>12/24 财报季</strong>验证；休市场外报价禁止回填定价。价类结论落 A股/港股 12/21 实值 + 美股 12/22 盘中。<br><strong>数据时效</strong>：本报告基于截至 2026-12-21 20:01 CST 的快讯流，行情/价格以快讯内时点为准，非实时报价；「待核实」项（CME 口径/单源油价/伊拉克报道）标注见上表。</blockquote>
+</div>
+</body>
+</html>
