@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">一、先看结论</a></li><li class="lv2"><a href="#s3">二、主题演进闭环表</a></li><li class="lv2"><a href="#s4">三、有效事件清单</a></li><li class="lv3"><a href="#s5">S 级</a></li><li class="lv3"><a href="#s6">A 级</a></li><li class="lv3"><a href="#s7">B 级</a></li><li class="lv2"><a href="#s8">四、主题归纳</a></li><li class="lv2"><a href="#s9">五、跨市场传导</a></li><li class="lv2"><a href="#s10">六、重点交易线索</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<p><strong>生成时间</strong>：2026-12-24 20:05（北京时间）</p>
+<p><strong>覆盖区间</strong>：2026-12-24 08:01 → 2026-12-24 20:01（增量收敛 12.0h；🔴 全部五源 oldest=08:00，早于窗口起点，无翻页缺口）</p>
+<p><strong>已读取来源</strong>：新浪财经（380条）/ 同花顺（464条）/ 富途（283条）/ 华尔街见闻（289条）/ 东方财富（683条），fetch_6h 五源脚本采集</p>
+<p>⚠️ <strong>上期缺口</strong>：12/23 21:01 → 12/24 08:01 约 9h 未回补（上期任务时刻漂移，本窗口按默认 12h 执行，缺口时段未采集、不作「无新闻」判断）。</p>
+<p><strong>跨时段标注</strong>：本窗覆盖 A股 12/24 全天（已收盘）、港股 12/24 全天（已收盘）、美股 12/23（周三）常规收盘 + 12/24（平安夜）盘前期货、伦敦/欧市 12/24 常规时段。混合窗结论以美股 12/24 圣诞缩短交易日（周四）+ 12/25 提前收盘开盘验证为准；休市时段外盘报价（期货/盘前）不得回填定价。</p>
+<hr>
+<p><strong>统计行</strong>（照抄脚本真实输出）：</p>
+<p>```</p>
+<p>原始快讯共 2099 条（5个来源，去重142条）</p>
+<p>All sources: 新浪380 | 同顺464 | 富途283 | 见闻289 | 东财683</p>
+<p>最新 19:59 / 最早 08:00 / 跨度 720 min</p>
+<p>精简后 526 条（v3近似归并，4823→526，合并4297条，归并4308条）</p>
+<p>优先级精读 CHUNK: 207 条 | 多源5 | 单源Top30: 177 | 剩余: 140</p>
+<p>```</p>
+<p><strong>关注池命中（7条）</strong>（事件库 265 条；本窗事件已入库，sparkline 基准日 2026-12-21，价格数据源 Yahoo 7d，窗口 08:01→20:01）</p>
+<ul>
+<li>18:45 【富途/新浪/东财】华友钴业：子公司拟收购伦敦上市公司Andrada Mining — 关键词「钨、稀土」命中关注池（钨、稀土），关注 63 次，涉及标的：北方稀土、广晟有色、中国稀土、五矿稀土、盛和资源、天齐锂业、赣锋锂业、寒锐钴业、盛屯矿业。
+</li>
+<li>17:01 【东财/新浪】伦铜库存增加1400吨 — 关键词「铜」命中关注池（铜），关注 10 次，涉及标的：紫金矿业、洛阳钼业、江西铜业。
+</li>
+<li>14:05 【东财/富途/新浪/同顺】12月24日美股盘前：稀土股普遍下跌… — 关键词「稀土」命中关注池（稀土），关注 63 次，涉及标的：北方稀土、广晟有色、中国稀土、五矿稀土、盛和资源、天齐锂业、赣锋锂业、寒锐钴业、盛屯矿业。
+</li>
+<li>15:50 【富途/新浪/东财/同顺】OpenAI宣布推出一款新的「Voyager」机器人平台… — 关键词「机器人」命中关注池（机器人），关注 61 次，涉及标的：三花智控、拓普集团、绿的谐波、鸣志电器、埃斯顿、汇川技术、双环传动、五洲新春。
+</li>
+<li>15:49 【东财】12月24日人形机器人概念涨停复盘：… — 关键词「机器人」命中关注池（机器人），关注 61 次，涉及标的：三花智控、拓普集团、绿的谐波、鸣志电器、埃斯顿、汇川技术、双环传动、五洲新春。
+</li>
+<li>15:02 【同顺】期货收评：…贵金属铂金大涨超5%一枝独秀 — 关键词「铂」命中关注池（铂），关注 21 次，涉及标的：铂科新材、贵研铂业、东方钽钽、厦门钨业。
+</li>
+<li>15:01 【东财/新浪/同顺/富途】A股收评：沪指窄幅震荡微涨，机器人、数据安全等AI应用方向领涨 — 关键词「机器人、AI、数据安全」命中关注池（机器人、AI、数据安全），关注 75 次，涉及标的：三花智控、拓普集团、绿的谐波、鸣志电器、埃斯顿、汇川技术、双环传动、五洲新春、中科创达、科大讯飞、金山办公、万兴科技、用友网络、深信服、奇安信。
+</li>
+</ul>
+<p><strong>闭环命中率</strong>：上期 4 项已判定，<strong>命中 2 / 未命中 1 / 跳过 1</strong>，综合命中率 50%</p>
+<ul>
+<li>✅ 命中：12/17 18:00 期「A股18个月新低量能12058亿元，周五（12/18）能否放量收复3930」——后续事件显示 12/18 未放量收复，量能萎缩至 1.2 万亿；A股缩量至 12058 亿元、成交 12058 亿创年内新低、A股全市场成交额 12058 亿元均延续低量格局，命中低量预警。
+</li>
+<li>✅ 命中：12/18 08:02 期「A股12/17缩量至1.2万亿，下周（12/21）能否收复3930或放量反弹」——后续事件 A股缩量至 12058 亿元、两市成交额萎缩至 1.2 万亿、成交额 12058 亿创年内新低、A股全市场成交额 12058 亿元 均确认低量延续，「缩量至 1.2 万亿」命中。
+</li>
+<li>❌ 未命中：12/22 11:00 期「AI算力/液冷（中科曙光等）周五能否延续，光模块、AI应用、商业航天多主线轮动，A股12/18缩量至1.2万亿」——12/23 及 12/24 事件未显示 AI 算力/液冷延续，光模块、AI 应用、商业航天亦无持续走强证据，主线轮动未兑现。
+</li>
+<li>⚠️ 跳过：「A股12/18放量收复3930（12/17期）与A股12/18缩量至1.2万亿（12/19期）方向相反，保留观察」——方向互斥、无法闭环。
+</li>
+</ul>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>布伦特原油 走势</title><polyline points="8.0,31.8 19.8,20.0 31.6,29.9 43.5,32.1 55.3,31.8 67.1,31.8 78.9,31.8 90.8,37.2 102.6,33.6 114.4,43.2 126.2,40.9 138.1,39.7 149.9,39.7 161.7,41.3 173.5,40.9 185.4,44.4 197.2,42.7 209.0,42.7 220.8,39.1 232.6,37.2 244.5,33.0 256.3,35.4 268.1,35.4 279.9,50.0 291.8,31.8 303.6,35.4 315.4,29.9 327.2,30.6 339.1,31.8 350.9,24.6 362.7,31.0 374.5,31.0 386.4,31.0 398.2,30.6 410.0,30.6" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="30.6" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">90.65 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">布伦特原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>WTI 原油 走势</title><polyline points="8.0,28.0 26.3,36.0 44.5,38.2 62.8,42.0 81.1,47.6 99.4,48.0 117.6,46.0 135.9,46.0 154.2,47.0 172.5,42.0 190.7,50.0 209.0,46.0 227.3,44.0 245.5,40.0 263.8,39.5 282.1,38.1 300.4,38.0 318.6,33.3 336.9,36.0 355.2,36.0 373.5,36.0 391.7,39.4 410.0,20.0" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="20.0" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">91 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">WTI 原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/9 08:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>美债10Y 走势</title><polyline points="8.0,49.9 21.9,21.3 35.7,49.9 49.6,26.0 63.4,49.9 77.3,49.9 91.2,49.9 105.0,20.0 118.9,49.8 132.8,21.0 146.6,49.9 160.5,49.9 174.3,21.2 188.2,49.9 202.1,23.5 215.9,49.7 229.8,49.7 243.7,21.9 257.5,21.8 271.4,49.8 285.2,49.8 299.1,41.4 313.0,50.0 326.8,49.8 340.7,21.1 354.6,49.9 368.4,49.9 382.3,49.9 396.1,24.8 410.0,49.9" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="49.9" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">0.02 %</text><text x="8" y="12" font-size="11" fill="var(--muted)">美债10Y（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>黄金 走势</title><polyline points="8.0,50.0 19.8,41.5 31.6,41.7 43.5,42.4 55.3,35.9 67.1,35.9 78.9,35.9 90.8,42.4 102.6,43.6 114.4,42.4 126.2,42.2 138.1,42.8 149.9,42.8 161.7,43.6 173.5,43.5 185.4,42.9 197.2,43.1 209.0,43.1 220.8,44.4 232.6,43.3 244.5,42.9 256.3,42.9 268.1,42.9 279.9,43.7 291.8,20.0 303.6,43.8 315.4,43.3 327.2,44.4 339.1,44.5 350.9,44.4 362.7,44.5 374.5,44.5 386.4,44.5 398.2,44.4 410.0,44.5" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="44.5" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">3610 美元/盎司</text><text x="8" y="12" font-size="11" fill="var(--muted)">黄金（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>碳酸锂 走势</title><polyline points="8.0,43.3 33.1,42.7 58.2,42.7 83.4,42.7 108.5,50.0 133.6,50.0 158.8,41.4 183.9,36.8 209.0,36.8 234.1,24.1 259.2,26.0 284.4,21.3 309.5,21.3 334.6,24.3 359.8,23.9 384.9,23.0 410.0,20.0" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="20.0" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">92650 元/吨</text><text x="8" y="12" font-size="11" fill="var(--muted)">碳酸锂（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 20:01</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>费半涨跌幅 走势</title><polyline points="8.0,30.3 41.5,45.7 75.0,50.0 108.5,27.7 142.0,43.1 175.5,32.8 209.0,22.5 242.5,22.6 276.0,20.0 309.5,38.2 343.0,39.7 376.5,49.8 410.0,32.8" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="32.8" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">2.01 %</text><text x="8" y="12" font-size="11" fill="var(--muted)">费半涨跌幅（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/10 08:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/24 08:01</text></svg></div>
+<hr>
+<h2 id="s2">一、先看结论</h2>
+<ol>
+<li><strong>机器人主线 12/24 全线爆发（S 级，已验证）</strong>：20+ 股涨停（斯菱智驱/恒工精密 3 连板，机器人 ETF 易方达 +6.05%），催化三连：宇树 G1-D 双臂机器人部署汽配工厂（量产里程碑）+ OpenAI 推出 Voyager 机器人平台（5000+ GPT-5.6-Cyber 智能体并行）+ Figure 03 Helios「一键部署」；机构 1 家专用席位净买斯菱智驱 2.31 亿元。但当日全市场成交 1.2058 万亿（上证口径）/11982.7 亿（沪深口径），<strong>18 个月新低地量</strong>，主线爆发与量能萎缩并存，持续性待周五放量验证。
+</li>
+<li><strong>俄乌圣诞 48h 临时停火生效 + 美国主导停火监督机制启动（S 级）</strong>：俄军 24 日 0:01–26 日 0:01（莫斯科时间）全线临时停火，乌方证实；乌称美国 EUCOM 建立的监督机制已运行，俄方称「不知情」；俄国防部记录乌方 346 次违约。<strong>能源风险溢价当日释放</strong>：WTI -4.51% 59.85、布油 -4.13% 61.15（2 月以来最大两日跌幅），但胡塞袭击沙特阿美舍德古姆天然气处理厂（着火）为周五提供地缘反压变量。
+</li>
+<li><strong>贵金属/基本金属分化（A 级）</strong>：广期所铂 +5~6% 报 342.9 元/克、钯 +4%；LME 铜库存 +1400 吨但伦铜 +0.62%；金价 +0.08% 4404.4。铂钯「一枝独秀」为稀有金属最强交易线索。
+</li>
+<li><strong>汇率与利率信号（A 级）</strong>：人民币在岸/离岸双双升破 6.68（逾一周新高，盘中涨幅逾一个月最大）；中国 10Y/30Y 新券投标 2.74x/3.53x 健康，美国 10Y 新债（405 亿，4.08%）超购 2.47x 偏弱（低于 2.7x 均值），30Y（310 亿，3.45%）2.20x 正常；日本 10Y 2.33%、40Y 3.85% 均创历史高位。
+</li>
+<li><strong>万科 MTN005 落地方案（A 级，12/25 复牌验证）</strong>：本息兑付调整议案<strong>未生效</strong>，增加 30 个工作日宽限期议案<strong>生效</strong>，25 日开市复牌——债务展期逻辑部分兑现，地产债链条关注复牌后定价。
+</li>
+</ol>
+<h2 id="s3">二、主题演进闭环表</h2>
+<p>上期（12/23 21:01 期）待验证项逐条裁定：</p>
+<div class="tw"><table><thead><tr>
+<th>#</th>
+<th>上期待验证项</th>
+<th>本期裁定</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>美股周四收盘（12/24 圣诞缩短交易日）</td>
+<td><strong>部分兑现，待 25 日</strong></td>
+<td>23 日纳指 +1.39% 四日连涨（+191.38 点），24 日盘期费指 +0.3%/纳指期货 +0.5%（19:55 富途）；圣诞缩短交易验证待 25 日</td>
+</tr>
+<tr>
+<td>2</td>
+<td>机器人主线周五量能</td>
+<td><strong>主线成立、量是否定</strong></td>
+<td>24 日机器人 20+ 股涨停（量强），但全市场 1.2 万亿 18 个月地量（量弱）；「主线+地量」组合，周五放量收复为继续条件</td>
+</tr>
+<tr>
+<td>3</td>
+<td>铂/钯价格动能</td>
+<td><strong>成立</strong></td>
+<td>铂 +5% 342.9、钯 +4%（14:21/14:05 广期所），动能延续且扩大</td>
+</tr>
+<tr>
+<td>4</td>
+<td>美 10Y 新债 4.08% 可持续性</td>
+<td><strong>偏弱，待观察</strong></td>
+<td>超购 2.47x 低于 2.7x 均值，收益率 4.03%→4.08% 上行；30Y 2.20x 正常对冲</td>
+</tr>
+<tr>
+<td>5</td>
+<td>万科 MTN005 复牌</td>
+<td><strong>确认</strong></td>
+<td>19:19 同顺：本息调整未生效、30 工作日宽限期生效，12/25 开市复牌</td>
+</tr>
+<tr>
+<td>6</td>
+<td>机器人主线（12/23 期「延续待验」）</td>
+<td><strong>成立</strong></td>
+<td>24 日全线爆发（宇树 G1-D + OpenAI Voyager + Figure Helios 三重催化），20+ 涨停</td>
+</tr>
+<tr>
+<td>7</td>
+<td>AI 应用/数据安全（12/23 期「延续待验」）</td>
+<td><strong>成立</strong></td>
+<td>数据安全板块拉升：信雅达涨停、启明信息/智微智能/东信和平封板，云计算 ETF +1.5~1.7%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>美股财报季（12/23 期「待验」）</td>
+<td><strong>延续待验</strong></td>
+<td>12/24-25 美股节假日无新财报，窗口跳过</td>
+</tr>
+</tbody></table></div>
+<h2 id="s4">三、有效事件清单</h2>
+<h3 id="s5">S 级</h3>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>级别</th>
+<th>事件</th>
+<th>来源</th>
+<th>价格信号</th>
+<th>映射</th>
+<th>下一触发</th>
+<th>证伪条件</th>
+</tr></thead><tbody>
+<tr>
+<td>19:48</td>
+<td>S</td>
+<td>俄乌圣诞临时停火（俄 24 日 0:01–26 日 0:01 莫斯科时间全线），乌称美国 EUCOM 停火监督机制已运行、俄称「不知情」；俄国防部记录乌方 346 次违约</td>
+<td>同顺/新浪/东财（3源）</td>
+<td>当日能源风险溢价已释放：WTI -4.51%、布油 -4.13%（2 月来最大两日跌幅）</td>
+<td>能源/防务/贵金属</td>
+<td>停火 26 日到期是否延长；俄官方确认监督机制</td>
+<td>重大违约（346 次中升级）、停火破裂→油价反弹</td>
+</tr>
+<tr>
+<td>15:49</td>
+<td>S</td>
+<td>人形机器人涨停复盘：20 股涨停，斯菱智驱/恒工精密 3 连板，1 机构净买斯菱 2.31 亿；机器人 ETF 易方达 +6.05%</td>
+<td>东财/同顺/新浪</td>
+<td>宇树科技早盘 +10%；减速器/物理 AI 领涨</td>
+<td>机器人产业链（减速器、传感器、零部件）</td>
+<td>周五（12/25）能否放量（1.3 万亿+）延续</td>
+<td>缩量回落、涨停家数锐减</td>
+</tr>
+<tr>
+<td>15:50</td>
+<td>S</td>
+<td>OpenAI 推出「Voyager」机器人平台：5000+ GPT-5.6-Cyber 智能体并行、8 小时 4.27 亿步，同步开放 GPT-Ada/披露 Cyber 模型</td>
+<td>富途/新浪/东财/同顺（4源）</td>
+<td>AI 算力/机器人大脑方向催化</td>
+<td>AI 应用/机器人</td>
+<td>平台开放订阅后的生态跟进（模型价格、SDK）</td>
+<td>无开发者采用、性能不及预期</td>
+</tr>
+<tr>
+<td>15:49</td>
+<td>S</td>
+<td>宇树科技 G1-D 双臂人形机器人部署汽配工厂（上下料作业），量产里程碑；Figure 03 Helios「一键部署」</td>
+<td>东财/新浪/同顺/富途</td>
+<td>机器人 ETF +6.05%、板块 20+ 涨停</td>
+<td>机器人产业链</td>
+<td>后续订单/产能披露</td>
+<td>部署事故、订单不及预期</td>
+</tr>
+<tr>
+<td>08:54</td>
+<td>S</td>
+<td>全球 2026 主权债发行 9.86 万亿美元（超 2025 两倍多）；美 10Y 新债 405 亿 4.08% 超购 2.47x 偏弱、美 30Y 310 亿 3.45% 超购 2.20x 正常、中 10Y 600 亿 1.85% 超购 2.74x 健康、中 30Y 85 亿 1.92% 超购 3.53x</td>
+<td>同顺/新浪/富途/东财</td>
+<td>中美利差与汇率传导（人民币 6.68 新高）</td>
+<td>利率/主权债/汇率</td>
+<td>美 10Y 收益率 4.18% 能否站稳；下周新债拍卖</td>
+<td>美债收益率跳升破 4.3%、中国投标转弱</td>
+</tr>
+<tr>
+<td>15:09</td>
+<td>S</td>
+<td>沪深两市成交 11982.7 亿元（沪深口径），较上日缩量 1127 亿，刷新 2025/6/18 以来 18 个月新低（注：A股收评口径「全市场 12058 亿」含 B 股/期货等，两口径差约 65 亿）</td>
+<td>东财（收评同顺/新浪）</td>
+<td>量能 18 个月地量，较 1/14 天量 39414.84 亿萎缩近 70%</td>
+<td>全市场流动性/风格</td>
+<td>周五放量至 1.3 万亿+ 为地量反转信号</td>
+<td>连续三日 &lt;1.2 万亿</td>
+</tr>
+<tr>
+<td>17:23</td>
+<td>S</td>
+<td>也门胡塞武装称袭击沙特阿美舍德古姆天然气处理厂，设施着火；沙特空袭也门多地作为回应</td>
+<td>新浪/同顺</td>
+<td>与油价当日大跌形成对冲变量</td>
+<td>油气/能源安全</td>
+<td>沙特确认受损程度、胡塞后续行动</td>
+<td>受损轻微且胡塞停手</td>
+</tr>
+</tbody></table></div>
+<h3 id="s6">A 级</h3>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>级别</th>
+<th>事件</th>
+<th>来源</th>
+<th>价格信号</th>
+<th>映射</th>
+<th>下一触发</th>
+<th>证伪条件</th>
+</tr></thead><tbody>
+<tr>
+<td>19:23</td>
+<td>A</td>
+<td>万科 MTN005 持有人会议：本息兑付调整<strong>未生效</strong>，增加 30 工作日宽限期议案<strong>生效</strong>，12/25 开市复牌</td>
+<td>同顺</td>
+<td>地产债链条</td>
+<td>地产债/万科</td>
+<td>25 日复牌定价、宽限期内方案沟通</td>
+<td>复牌大跌、方案谈判破裂</td>
+</tr>
+<tr>
+<td>19:24</td>
+<td>A</td>
+<td>爱丽家居拟 5.997 亿现金收购欧康诺 92.27% 控制权（关联交易），股价两日偏离 20% 触发异动公告；欧康诺 2026-2029 扣非净利承诺累计 ≥2.30 亿</td>
+<td>新浪/同顺</td>
+<td>外流通盘小、非理性炒作风险提示</td>
+<td>并购重组/PCB（欧康诺为电子科技）</td>
+<td>2027 临时股东会审议、交割</td>
+<td>业绩承诺不及、审批未过</td>
+</tr>
+<tr>
+<td>18:45</td>
+<td>A</td>
+<td>华友钴业子公司对伦敦 Andradal Mining 提交非约束性现金要约（0.1183 美元/股，估值 3.22 亿美元），纳米比亚锡锂钨铜钽资产</td>
+<td>新浪/同顺/东财/富途</td>
+<td>关注池「钨、稀土」命中</td>
+<td>小金属（锡锂钨铜钽）海外并购</td>
+<td>要约约束性转换、SQM 合作进展</td>
+<td>估值争议、监管审查</td>
+</tr>
+<tr>
+<td>17:01</td>
+<td>A</td>
+<td>LME 库存：铜 +1400 吨、铝 -100、锌 -1425、锡 -25、铅 -1650、镍 -2082</td>
+<td>东财/新浪</td>
+<td>伦铜 +0.62%（库存增但价涨）</td>
+<td>基本金属</td>
+<td>周五 LME 库存与 COMEX 数据</td>
+<td>铜价回落失守 5200</td>
+</tr>
+<tr>
+<td>14:05/14:21</td>
+<td>A</td>
+<td>广期所铂主力 +5~6% 报 342.9 元/克、钯 +4%（关注池「铂」命中，63 次关注）</td>
+<td>同顺/东财/新浪</td>
+<td>贵金属内部分化最强方向</td>
+<td>铂钯（汽车催化/工业）</td>
+<td>铂价 350 元/克关口</td>
+<td>涨幅回吐过半</td>
+</tr>
+<tr>
+<td>14:48</td>
+<td>A</td>
+<td>在岸人民币 6.6815、离岸 6.6852，双双升破 6.68 一线逾一周新高，盘中涨幅逾一个月最大</td>
+<td>新浪</td>
+<td>汇率方向信号</td>
+<td>人民币资产/北向</td>
+<td>12/31 购汇高峰、美联储官员表态</td>
+<td>升破 6.65 后快速回落</td>
+</tr>
+<tr>
+<td>14:14</td>
+<td>A</td>
+<td>印度财政部：UPI 商户折扣费率暂缓实施（无时间表），印度金融科技股下跌：One Mobikwik -6.6%、Paytm -5.7%、Pine Labs -5.2%</td>
+<td>新浪/同顺/东财</td>
+<td>支付政策落地节奏</td>
+<td>印度金融科技</td>
+<td>财政部新时间表</td>
+<td>政策正式推迟一年+</td>
+</tr>
+<tr>
+<td>16:26</td>
+<td>A</td>
+<td>德银：2026 标普 500 回购总额有望 1.2 万亿美元创新高（2027 预期 1.4 万亿），AI 产业链企业承接巨头回购缺口</td>
+<td>新浪</td>
+<td>美股回购结构信号</td>
+<td>美股/芯片产业链</td>
+<td>财报季回购指引</td>
+<td>回购转增发</td>
+</tr>
+<tr>
+<td>16:42</td>
+<td>A</td>
+<td>特朗普家族加密总市值今年缩水 85 亿美元：TRUMP 迷因币 -45%、World Liberty Financial 11 亿→1.37 亿、American Bitcoin 上市一月 -60%</td>
+<td>新浪</td>
+<td>加密行业下行</td>
+<td>加密/迷因币</td>
+<td>比特币价格、GLAA 法案进展</td>
+<td>加密板块 V 型反转</td>
+</tr>
+<tr>
+<td>15:46</td>
+<td>A</td>
+<td>中国 USD 债「金债」效应：中金公司 CNOOC 65 亿美元 6 年 3.928% 超购 2.5 倍、BOC 40 亿 5 年 3.285% 超购 2.18 倍</td>
+<td>同顺/东财</td>
+<td>中国信用 USD 债需求结构</td>
+<td>中资 USD 债</td>
+<td>后续中资 USD 债投标倍数</td>
+<td>倍数 &lt;1.8</td>
+</tr>
+<tr>
+<td>19:55</td>
+<td>A</td>
+<td>ST 龙大：万丰联合体（重整投资人）已付 1.1 亿履约保证金，两方另付 1924.65 万、1128 万；法院受理未定</td>
+<td>富途/新浪/同顺/东财</td>
+<td>重整推进</td>
+<td>困境反转型</td>
+<td>法院受理重整申请</td>
+<td>受理被否</td>
+</tr>
+<tr>
+<td>19:35</td>
+<td>A</td>
+<td>中公教育董监高及核心骨干累计增持 548.57 万股（0.09%，734.87 万元），计划延至 2027/6</td>
+<td>新浪/同顺/东财/富途</td>
+<td>内部增持</td>
+<td>教育/人力</td>
+<td>增持计划完成</td>
+<td>转为减持</td>
+</tr>
+<tr>
+<td>19:04</td>
+<td>A</td>
+<td>华菱钢铁股东信泰人寿增持至 8.00%，计划 6 个月内再增持 ≥3426.31 万股（0.5%）</td>
+<td>东财/新浪/同顺/富途</td>
+<td>险资增持</td>
+<td>钢铁</td>
+<td>增持落地</td>
+<td>计划终止</td>
+</tr>
+<tr>
+<td>14:44</td>
+<td>A</td>
+<td>化学制药板块震荡反弹：天圣制药涨停，南模生物 20CM 涨停（医疗服务，中金「结构性优化」）；常山药业/赛托生物跟涨</td>
+<td>新浪/同顺/东财</td>
+<td>医药细分轮动</td>
+<td>创新药/医疗服务</td>
+<td>板块量能与创新药管线催化</td>
+<td>单日被证伪（次日跌幅 &gt;2%）</td>
+</tr>
+</tbody></table></div>
+<h3 id="s7">B 级</h3>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>级别</th>
+<th>事件</th>
+<th>来源</th>
+<th>价格信号</th>
+<th>映射</th>
+<th>下一触发</th>
+<th>证伪条件</th>
+</tr></thead><tbody>
+<tr>
+<td>17:08</td>
+<td>B</td>
+<td>Anthropic 盘前 +2.5% 报 156.79（超 IPO 最高 155.99），昨日 +11%；美股稀土股盘前跌：USA Rare -9%、MP -6%</td>
+<td>富途/东财</td>
+<td>AI 新贵动量 vs 稀土分化</td>
+<td>AI 算力/稀土</td>
+<td>25 日收盘能否站上 157</td>
+<td>回吐前日涨幅</td>
+</tr>
+<tr>
+<td>13:48</td>
+<td>B</td>
+<td>美股盘前（12/24）：标普期货 +0.15%，纳指期货 +0.35%（19:55 扩大至 +0.3%/+0.5%）</td>
+<td>东财/富途/新浪</td>
+<td>圣诞缩短交易日情绪</td>
+<td>美股</td>
+<td>25 日提前收盘验证</td>
+<td>期货转负</td>
+</tr>
+<tr>
+<td>09:01</td>
+<td>B</td>
+<td>日本 40Y 国债投标 4780 亿日元、1.75 倍超购（低于 2.6 均值）、中标 3.85% 创历史新高；10Y 2.33% 亦历史高位</td>
+<td>同顺/新浪/富途/东财</td>
+<td>长端利率风险</td>
+<td>日债/套息交易</td>
+<td>日本央行政策信号</td>
+<td>收益率回落</td>
+</tr>
+<tr>
+<td>19:52</td>
+<td>B</td>
+<td>北京太空算力创新中心与中国能源研究会战略合作：太空算力+能源标准与示范</td>
+<td>新浪/同顺</td>
+<td>概念早期</td>
+<td>商业航天/算力</td>
+<td>示范项目落地</td>
+<td>无后续</td>
+</tr>
+<tr>
+<td>19:28</td>
+<td>B</td>
+<td>ST 云动：山西云内 60% 股权代培育期限延至 2029/12/31</td>
+<td>同顺/新浪/东财/富途</td>
+<td>资产注入推迟</td>
+<td>汽车零部件</td>
+<td>2029 注入条件</td>
+<td>同业竞争约束</td>
+</tr>
+<tr>
+<td>17:51</td>
+<td>B</td>
+<td>穗恒运 A 宁夏捷诚青铜峡 200MW/800MWh 独立储能电站（总投资 ≤7.28 亿）</td>
+<td>新浪/东财/富途</td>
+<td>储能项目</td>
+<td>储能</td>
+<td>核准开工</td>
+<td>推迟</td>
+</tr>
+<tr>
+<td>17:44</td>
+<td>B</td>
+<td>天晟新材收江苏证监局 450 万罚单（关联交易未披露，2.64 亿占 2022 净资产 97.91%）</td>
+<td>新浪/东财/富途</td>
+<td>信披风险</td>
+<td>小盘治理</td>
+<td>整改</td>
+<td>追加处罚</td>
+</tr>
+<tr>
+<td>19:01</td>
+<td>B</td>
+<td>美驻比大使：美国 13 年内对欧供应约 450 亿美元 LNG</td>
+<td>东财</td>
+<td>能源长期需求</td>
+<td>油气出口</td>
+<td>协议签署</td>
+<td>搁置</td>
+</tr>
+<tr>
+<td>19:21</td>
+<td>B</td>
+<td>良信股份回购完成：2000.03 万股（1.78%）均价 8.00 元共 1.60 亿元</td>
+<td>新浪/同顺/东财/富途</td>
+<td>回购落地</td>
+<td>电气/分红回报</td>
+<td>12 个月后出售节奏</td>
+<td>—</td>
+</tr>
+<tr>
+<td>14:30</td>
+<td>B</td>
+<td>首创期货：中证 500/1000 半日 +0.5%/+1.2%，机器人 ETF +6.05% 放量 28.3 亿</td>
+<td>同顺/新浪</td>
+<td>风格分化</td>
+<td>中小盘/机器人</td>
+<td>收盘确认</td>
+<td>回落</td>
+</tr>
+</tbody></table></div>
+<h2 id="s8">四、主题归纳</h2>
+<ul>
+<li><strong>机器人/AI 应用（本窗最强主线）</strong>：宇树 G1-D 量产部署 + OpenAI Voyager 平台 + Figure Helios 三重产业催化，A 股 20+ 涨停、机器人 ETF +6.05%，但全市场 18 个月地量制约普涨，属「主线强、总量弱」结构。映射标的：减速器（双环传动/五洲新春）、传感器（柯力传感/鸣志电器）、零部件（三花智控/拓普集团/埃斯顿/汇川技术）。
+</li>
+<li><strong>能源/地缘</strong>：俄乌 48h 停火 + 美监督机制启动，风险溢价当日释放（WTI/布油 -4%+），胡塞袭沙特气厂为反压变量；TTF 天然气 2026 年成交量 1.461 亿手创历史（日均 +31~32%）。
+</li>
+<li><strong>利率/主权债</strong>：全球主权债发行 9.86 万亿美元峰值 + 中美日新债投标分化（美 10Y 偏弱 2.47x、中 10Y/30Y 健康 2.74x/3.53x、日 40Y 高位 1.75x），长端利率风险（日 10Y 2.33%）需纳入套息交易监测。
+</li>
+<li><strong>贵金属/小金属</strong>：铂 +5%/钯 +4% 一枝独秀（广期所），LME 铜库存 +1400 吨但价涨，华友钴业 3.22 亿美元收购纳米比亚多金属资产（钨锡锂钽）为海外并购信号。
+</li>
+<li><strong>地产债</strong>：万科 MTN005 宽限期方案生效、25 日复牌为地产链最大单一验证事件。
+</li>
+<li><strong>回购潮（B 级群）</strong>：良信（1.60 亿完成）、雷柏 1800-2600 万、联诚精密 5000 万-1 亿注销、南网数字 5000 万-1 亿、石药景峰 5000 万-1 亿——中小盘回购注销集中，风格偏防御。
+</li>
+</ul>
+<h2 id="s9">五、跨市场传导</h2>
+<ul>
+<li><strong>地缘→能源</strong>：俄乌停火（生效）→ WTI/布油两日跌 4%+（已定价）→ 周五验证点：停火 26 日到期 + 胡塞袭击沙特气厂的受损确认。若停火延长且气厂受损轻微，能源下行延续（化工链跟跌风险）；破裂则 V 型反弹。
+</li>
+<li><strong>利率→汇率→风险资产</strong>：美 10Y 新债 4.08%（偏弱投标）+ 日 10Y 2.33% 新高 → 套息交易压力边际增加；人民币 6.68 新高 + 中债 30Y 超购 3.53x → 中国利率资产相对吸引力提升，利好北向与人民币计价资产。
+</li>
+<li><strong>美股→A 股科技</strong>：纳指四连涨（+1.39%）+ Anthropic 新高 + OpenAI Voyager 发布 → 与 A 股机器人/数据安全涨停潮共振（AI 应用主线跨市场同向）；美股 25 日圣诞缩短交易 + 提前收盘为节奏风险（流动性稀薄）。
+</li>
+<li><strong>美股稀土 vs 中国稀土资产</strong>：USA Rare/MP Materials 盘前 -9%/-6% 与 A 股稀土（关注池 63 次命中）分化，关注中美稀土协议执行与华友钴业海外并购的供给叙事。
+</li>
+<li><strong>港股</strong>：12/24 已收盘，本窗未见显著异动事件（回购：Hengrui H 2320 万港元、复星 341 万港元、八马 3.4 万港元，量级小）。
+</li>
+</ul>
+<h2 id="s10">六、重点交易线索</h2>
+<ol>
+<li><strong>机器人主线（高确信，短周期）</strong>：20+ 涨停 + ETF +6.05% + 三重催化；<strong>下一验证</strong>：12/25（周五）放量 1.3 万亿+ 则延续，缩量/涨停锐减则高切低。核心：斯菱智驱、恒工精密（3 连板）、柯力传感、机器人 ETF（159530）。
+</li>
+<li><strong>铂/钯（趋势型）</strong>：铂 +5% 342.9 元/克、钯 +4%，稀有金属最强；验证 350 元/克关口，回吐过半证伪。
+</li>
+<li><strong>能源风险事件（双向）</strong>：停火 26 日到期 + 胡塞袭气厂——周五开盘前后为关键窗口，油石化多单注意受损确认消息。
+</li>
+<li><strong>万科 MTN005 复牌（12/25）</strong>：宽限期生效为部分积极信号，地产债链条复牌定价。
+</li>
+<li><strong>美债/日债长端（宏观）</strong>：美 10Y 4.08% 偏弱投标 + 日 40Y 3.85% 新高，套息交易（carry trade）压力监测，关注 25 日美债收益率方向。
+</li>
+<li><strong>回购注销潮（防御型）</strong>：中小盘回购集中（良信/雷柏/联诚/南网数字/石药景峰），弱势市风格线索。
+</li>
+<li><strong>待核实</strong>：OpenAI GPT-Ada 模型开放细节、宇树 G1-D 订单规模、胡塞袭击气厂受损程度——均无官方定量数据，仅作催化跟踪不作定价依据。
+</li>
+</ol>
+<hr>
+<p><em>本报告为信息整理，不构成投资建议。</em></p>
+</div>
+</body>
+</html>
