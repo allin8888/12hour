@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近12小时财经快讯交易筛选报告</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1f2328;--muted:#5b6570;--line:#e3e6ea;--accent:#1a56db;--head:#f0f3f8;--up:#e0463e;--down:#1aa05a;--flat:#5b6570;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+font-size:15px;line-height:1.75;}
+.wrap{max-width:1500px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:32px 34px 48px;box-shadow:0 1px 3px rgba(16,24,40,.05);}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid var(--accent);letter-spacing:.5px;}
+h2{font-size:20px;margin:34px 0 14px;padding-left:11px;border-left:5px solid var(--accent);}
+h3{font-size:17px;margin:26px 0 10px;color:#243b7a;}
+h4{font-size:15px;margin:18px 0 8px;color:var(--muted);}
+p{margin:9px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0;}
+ul,ol{margin:9px 0 9px 22px;padding:0;}
+li{margin:5px 0;}
+code{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px;}
+strong{color:#0b2f6b;}
+/* MP-3/MP-4 引用块与链接 */
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#f8fafc;color:var(--muted);border-radius:0 6px 6px 0;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+/* P1-1 目录导航 */
+.toc{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 26px;}
+.toc-title{font-weight:600;margin-bottom:8px;color:var(--accent);}
+.toc ul{list-style:none;margin:0;padding-left:0;}
+.toc li{margin:4px 0;}
+.toc li.lv1{font-weight:600;}
+.toc li.lv3{padding-left:18px;font-size:13.5px;color:var(--muted);}
+.toc a{color:var(--accent);text-decoration:none;}
+.toc a:hover{text-decoration:underline;}
+/* P1-2 宽表横向滚动 + 首列冻结 + 可滚动阴影提示 */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;
+box-shadow:inset -14px 0 12px -14px rgba(16,24,40,.18);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px;}
+th{background:var(--head);font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);
+white-space:nowrap;color:#1c2b45;}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+table th:first-child,table td:first-child{position:sticky;left:0;z-index:2;background:var(--card);}
+table th:first-child{background:var(--head);z-index:3;}
+tbody tr:nth-child(even){background:#fafbfc;}
+tbody tr:hover{background:#f0f5ff;}
+em{color:var(--muted);font-style:italic;}
+/* P0 sparkline 价格迷你图（明暗自适应，SVG 用 var(--accent)） */
+.spark{margin:14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);}
+.spark svg{display:block;width:100%;}
+.spark-empty{color:var(--muted);font-size:13px;}
+/* P1-1 涨跌语义（A 股惯例：涨红跌绿），统一 token */
+.move-up{color:var(--up);font-weight:600;}
+.move-down{color:var(--down);font-weight:600;}
+.move-flat{color:var(--flat);}
+/* P0-2 决策卡：一眼可见的交易结论 */
+.decision-card{margin:16px 0;padding:16px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);}
+.decision-card.stance-up{border-left-color:var(--up);}
+.decision-card.stance-down{border-left-color:var(--down);}
+.decision-card.stance-flat,.decision-card.stance-watch{border-left-color:var(--muted);}
+.decision-card.stance-watch{border-left-color:#d98a00;}
+.dc-head{margin-bottom:6px;}
+.dc-stance{font-size:17px;font-weight:700;}
+.dc-stance.stance-up{color:var(--up);} .dc-stance.stance-down{color:var(--down);} .dc-stance.stance-flat,.dc-stance.stance-watch{color:var(--muted);} .dc-stance.stance-watch{color:#d98a00;}
+.dc-summary{margin:4px 0 10px;color:var(--text);}
+.dc-levels{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:8px;}
+.dc-kv{display:flex;flex-direction:column;}
+.dc-k{font-size:12px;color:var(--muted);}
+.dc-v{font-size:15px;font-weight:600;}
+.dc-tlabel{font-size:12px;color:var(--muted);margin:4px 0 6px;}
+.dc-tickers{display:flex;flex-wrap:wrap;gap:8px;}
+.dc-tag{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;}
+.dc-tag i{color:var(--muted);font-style:normal;font-size:12px;}
+.decision-empty{color:var(--muted);border-left-color:var(--muted);}
+/* P0-2 数据不全横幅 */
+.banner-warn{margin:14px 0;padding:10px 14px;border:1px solid #f0c8c4;background:#fdf3f2;color:#b42318;border-radius:8px;font-weight:600;}
+/* P1-2 看板互链 */
+.dash-link{margin:14px 0;padding:9px 14px;border:1px solid var(--line);background:#f3f8ff;border-radius:8px;font-weight:600;}
+.dash-link a{color:var(--accent);}
+@media(prefers-color-scheme:dark){.banner-warn{background:#2a1c1b;border-color:#5b2a26;color:#ff9a8f;}.decision-card{background:linear-gradient(180deg,#1a2027,#1c2027);}.dash-link{background:#16202e;}}
+/* P2-4 移动端：表格不再强制 900px 最小宽度，表头允许换行（table 规则须置于块首） */
+@media(max-width:768px){table{min-width:0;font-size:12.5px;}th{white-space:normal;}body{padding:12px 6px;}.wrap{padding:18px 12px 32px;}h1{font-size:21px;}h2{font-size:17px;}.toc{padding:10px 12px;}}
+/* P2-2 深色模式（跟随系统） */
+@media(prefers-color-scheme:dark){
+:root{--bg:#15181d;--card:#1c2027;--text:#e6e9ef;--muted:#9aa4b2;--line:#2c323c;--accent:#6aa2ff;--head:#232a34;}
+code{background:#252b34;border-color:var(--line);}
+strong{color:#a9c6ff;}
+h3{color:#b9cdff;}
+.toc{background:#1a1f27;}
+blockquote{background:#1a1f27;}
+tbody tr:nth-child(even){background:#20252d;}
+tbody tr:hover{background:#26303d;}
+}
+/* P2-2 打印 / 导出 PDF */
+@media print{
+body{background:#fff;padding:0;}
+.wrap{border:0;box-shadow:none;max-width:none;padding:0;}
+.tw{overflow:visible;border:0;box-shadow:none;}
+table{min-width:0;font-size:11px;}
+th,td{padding:6px 8px;}
+table th:first-child,table td:first-child{position:static;}
+.toc{display:none;}
+h2{page-break-after:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><div class="toc-title">目录</div><ul><li class="lv1"><a href="#s1">近12小时财经快讯交易筛选报告</a></li><li class="lv2"><a href="#s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</a></li><li class="lv2"><a href="#s3">一、先看结论</a></li><li class="lv2"><a href="#s4">二、主题演进闭环表（上期验证项 × 本窗结果）</a></li><li class="lv2"><a href="#s5">三、有效事件清单</a></li><li class="lv2"><a href="#s6">四、主题归纳（按交易优先级排序）</a></li><li class="lv2"><a href="#s7">五、跨市场传导</a></li><li class="lv2"><a href="#s8">六、重点交易线索</a></li><li class="lv2"><a href="#s9">关注池命中（12/28 08:00）</a></li><li class="lv2"><a href="#s10">闭环命中率统计（跨窗聚合）</a></li><li class="lv2"><a href="#s11">回测归因（判断方向 × 后续价格交叉验证）</a></li></ul></nav>
+<h1 id="s1">近12小时财经快讯交易筛选报告</h1>
+<p><strong>生成时间：</strong> 2026-12-28 08:00 CST（周一开盘前）</p>
+<p><strong>覆盖区间：</strong> 2026-12-27 08:01 → 2026-12-27 20:15（增量窗口收敛；上期 12-27 08:00）</p>
+<p><strong>模板版本：</strong> v3（2026-10-20 生效：新增「〇、30 秒行动卡」；原 v2 六节不变）</p>
+<p><strong>已读取来源：</strong> 新浪财经 281 条（in-window，actual 07:22–20:08）、同花顺 75 条（actual 12-26 22:52–20:08）、东方财富 128 条（actual 12-26 18:08–19:56）、富途牛牛 120 条（actual 12-26 18:57–19:24）；⚠️ 华尔街见闻 0 条（该源本期失效，未采集时段不作为「无新闻」处理）</p>
+<p><strong>统计：</strong> rawRows=604、mergedEvents=514、multiSource=81、priority=313、singleSourceLowKW=201（condense2 v3，nearMerged=27）</p>
+<h2 id="s2">〇、30 秒行动卡（≤3 条：动作 + 标的 + 验证时间点）</h2>
+<ol>
+<li><strong>盯 10Y 美债是否站稳 5% 上方</strong> → 华泰「港股中期中枢上行需长端利率回落确认」+ CME 明年1月加息25bp概率 85%、3月累计50bp 62.5%（紧缩尾部未结束）→ 美股科技/AI 高估值承压、港股风险溢价再扩张 → <strong>12-28（周一）09:30 港股开盘 + 美债 10Y 盘中</strong>。
+</li>
+<li><strong>盯黄金「右侧」是否启动</strong> → 金价 2027 机构目标 4500 美元→瑞银/道明 5000 美元上修，中信建投「等 12 月底 FOMC 纪要（12-31 凌晨）及 1 月加息落地，金价或走出右侧」→ 山东黄金（600547）/黄金股 → <strong>12-31 凌晨 FOMC 纪要 + 1 月加息落地后回看</strong>。
+</li>
+<li><strong>盯 ETF 被动举牌 + 年末分红回购的硬科技/红利承接</strong> → 增量资金借道 ETF 入场、科创半导体ETF华夏将 7 只成份股买至 5% 红线以上；12/1–24 分红 1811.39 亿 + 回购 201.86 亿；「1 月下旬春季行情窗口、节前降准是关键信号」（华泰）→ 兆易创新（688538）等硬科技 + 红利底仓 → <strong>12-28 09:30 A股开盘验证放量与否（12/27 成交 1.21 万亿刷新年内新低后的承接）</strong>。
+</li>
+</ol>
+<h2 id="s3">一、先看结论</h2>
+<ol>
+<li><strong>美联储紧缩尾部是本期最强宏观变量</strong>：12 月会议已加息 25bp 且暗示 2027 继续加息（纪要 12-31 凌晨公布），CME 明年1月再加 25bp 概率 85%、3月累计 50bp 概率 62.5%；10 年美债站上 5%。华泰据此判断港股「盈利降幅收窄但未改善 + 长端利率拖累估值」，反弹周期 1-2 周技术面支撑、追涨性价比受限。
+</li>
+<li><strong>美古关系升级至「军事选项 vs 制裁路线」分歧</strong>：特朗普称政府将评估对古巴动武；共和党参议员施密特主张经济施压已见效、无需战争；加勒比共同体主动提出斡旋；伊朗同期对美谈判提议「未回复」、财政压力沉重（2027 预算 12.9% 投向军力）。地缘油运/黄金避险逻辑再获支撑。
+</li>
+<li><strong>存储 HBM 多空对撞延续</strong>：高盛「HBM 价格 +300%→2028Q4 转跌 -15%」vs SK 海力士 HBM4E 提前量产 / Omdia「英伟达份额 71%→43%」；叠加 ETF 被动举牌向硬科技集中（科创半导体ETF华夏 7 只成份股破 5% 红线），半导体为资金偏好未转向方向。
+</li>
+<li><strong>A 股「春季躁动 + 杠铃」框架</strong>：华泰预计 1 月下旬为启动窗口、节前降准是关键信号；年末分红 1811.39 亿 + 回购 201.86 亿密集落地（12/1–24）；12/27 成交 1.21 万亿刷新年内新低、尾盘宽基 ETF 放量扫货（「近万亿资金流向浮出水面」）。
+</li>
+<li><strong>跨市场传导最强者：美债利率 → 港股估值</strong>。美股科技/港股科技对 10Y 5% 敏感度最高；其次美古地缘 → 油运/黄金；第三 12-31 FOMC 纪要 → 全球避险资产二次定价。
+</li>
+</ol>
+<h2 id="s4">二、主题演进闭环表（上期验证项 × 本窗结果）</h2>
+<div class="tw"><table><thead><tr>
+<th>上期（12-27 08:00）验证项</th>
+<th>本窗结果</th>
+<th>裁定</th>
+</tr></thead><tbody>
+<tr>
+<td>美-古军事行动风险：约20架美军机抵佛州 + 特朗普评估动武</td>
+<td>特朗普评估动武表述持续；施密特「制裁而非战争」新论点 + 加勒比共同体斡旋出现（军事选项降温信号，未消除）</td>
+<td>延续待验（12-28 开盘看油运/避险异动）</td>
+</tr>
+<tr>
+<td>存储 HBM 多空对撞：高盛 +300% vs SK海力士 HBM4E 提前量产</td>
+<td>对撞延续，Omdia「英伟达份额 71%→43%」补充证伪高盛单源乐观；端侧 AI 逻辑未变</td>
+<td>延续待验（1月 HBM 合约价谈判）</td>
+</tr>
+<tr>
+<td>金价 2027 机构目标 $4500（花旗）→ 瑞银/道明 $5000 上修</td>
+<td>上修确认（瑞银/道明 5000 美元）；中信建投「等 12-31 FOMC 纪要 + 1 月加息落地后金价走出右侧」</td>
+<td>成立（目标上修部分），右侧验证待 12-31</td>
+</tr>
+<tr>
+<td>10Y 美债站上 5% + 1月加息定价八成以上 → 港股/美股科技估值拖累</td>
+<td>华泰研报确认 10Y 5% + CME 1月 85% / 3月 50bp 62.5%，与上期定价一致</td>
+<td>成立（利率端验证）</td>
+</tr>
+<tr>
+<td>12-28（周一）09:30 开盘验证</td>
+<td>本窗为开盘前窗口（覆盖至 12-27 20:15），开盘验证待 12-28 盘中回看</td>
+<td>待验（本期未到期）</td>
+</tr>
+</tbody></table></div>
+<h2 id="s5">三、有效事件清单</h2>
+<div class="tw"><table><thead><tr>
+<th>时间</th>
+<th>事件主题</th>
+<th>分类</th>
+<th>事实摘要（不照抄）</th>
+<th>新增性/核心变量</th>
+<th>上市公司映射（含逻辑）</th>
+<th>影响方向/持续性</th>
+<th>优先级/需验证事项</th>
+</tr></thead><tbody>
+<tr>
+<td>12-27 00:07</td>
+<td>美联储 12 月纪要 12-31 凌晨公布，暗示 2027 继续加息</td>
+<td>宏观/央行政策</td>
+<td>12 月会议加息 25bp 已落地，纪要将提供 2027 加息路径线索；通胀仍高于 2% 目标</td>
+<td>纪要内容=2027 加息节奏定价的锚</td>
+<td>全球高估值科技（美股/AI 硬件）估值端；A股/港股利率敏感板块</td>
+<td>紧缩尾部，方向偏空高估值；持续至 1 月 FOMC</td>
+<td>S / 验证：12-31 凌晨纪要措辞、2027 点阵图路径</td>
+</tr>
+<tr>
+<td>12-27 06:02</td>
+<td>CME 美联储观察：明年1月加息 25bp 概率 85%</td>
+<td>宏观/利率预期</td>
+<td>1月维持不变 15%；3月累计 25bp 33.5%、累计 50bp 62.5%</td>
+<td>1月加息几成共识</td>
+<td>港股/A股成长股估值；黄金（加息尾部 vs 避险的博弈）</td>
+<td>利空成长、利多黄金避险对冲；中期</td>
+<td>S / 验证：12-31 纪要是否强化 1 月加息</td>
+</tr>
+<tr>
+<td>12-27 07:50</td>
+<td>日本央行会议纪要：多委员主张推迟加息</td>
+<td>宏观/央行政策</td>
+<td>委员关注日元贬值对通胀冲击、消费复苏前暂缓加息、利率 3.25% 自 2025-11 以来已降约五次</td>
+<td>日银鹰鸽分歧 + 汇率是通胀主因</td>
+<td>日元套息交易（carry trade）平仓风险外溢</td>
+<td>若日元贬值加速→全球流动性边际收紧；中期</td>
+<td>A / 验证：日元是否续贬、套息交易规模</td>
+</tr>
+<tr>
+<td>12-27 07:54</td>
+<td>华泰：港股短期修复如期（恒指周涨 3.1%）</td>
+<td>券商策略</td>
+<td>极端空头出清、风险溢价收窄；盈利未改善 + 美通胀黏性（1月加息定价八成）+ 10Y 5% 仍拖累</td>
+<td>利率端 vs 技术面 1-2 周反弹周期</td>
+<td>港股互联网/科技（9988.HK 等）；A股对应映射</td>
+<td>短期技术性反弹、中期待利率回落确认</td>
+<td>A / 验证：12-28 港股开盘承接、10Y 走势</td>
+</tr>
+<tr>
+<td>12-27 07:53</td>
+<td>华泰：春季行情 1 月下旬启动窗口</td>
+<td>A股策略</td>
+<td>12 月涨幅未透支；指数低于 60 日线未放量、短期震荡；节前降准落地则行情可持续至两会前；红利底仓 + 消费中期 + 春节临小盘倾斜</td>
+<td>降准=春季行情关键开关</td>
+<td>红利（银行/煤炭/电力）+ 消费龙头 + 小盘</td>
+<td>方向偏多、待降准确认</td>
+<td>A / 验证：1 月降准是否落地</td>
+</tr>
+<tr>
+<td>12-27 23:33</td>
+<td>施密特：对古巴应制裁而非战争</td>
+<td>地缘/美古</td>
+<td>经济施压一年已见效、降低动武必要；加勒比共同体主动斡旋</td>
+<td>美古「军事 vs 制裁」路线内部分化</td>
+<td>油运（600026 等，美古地缘溢价）、黄金避险</td>
+<td>若斡旋成功→地缘溢价回吐；若动武→油运/避险脉冲</td>
+<td>S / 验证：加勒比共同体斡旋进展、佛州美军机部署</td>
+</tr>
+<tr>
+<td>12-27 21:25</td>
+<td>下周资本市场大事提醒</td>
+<td>日程/事件</td>
+<td>12-31 公布 12 月制造业 PMI；商务部/海关 12-29 起对腿式机器人相关物项出口管制；消费税征收环节调整 2027-01-01 实施</td>
+<td>出口管制=机器人产业链事件</td>
+<td>人形/腿式机器人供应链（A股）出口敞口</td>
+<td>管制落地后合规成本/订单流向变化</td>
+<td>B / 验证：12-29 管制细则与受影响物项清单</td>
+</tr>
+<tr>
+<td>12-27 07:56</td>
+<td>中信证券：稀土出海向好、龙头增持</td>
+<td>有色/稀土</td>
+<td>工信部细化稀土行政处罚裁量标准、总量调控强化；海外新增产能短期无法释放</td>
+<td>供给端约束 + 出海逻辑</td>
+<td>稀土磁材龙头（600111/002460 类）</td>
+<td>供给约束利多价格，中期</td>
+<td>B / 验证：总量调控执行口径</td>
+</tr>
+<tr>
+<td>12-27 07:42</td>
+<td>中信建投：特高压进入兑现行情</td>
+<td>电力设备</td>
+<td>十五五电网投资上行、2026 特高压核准加速、招标放量超 2025 全年；设备公司订单/业绩兑现</td>
+<td>特高压第二波「兑现行情」</td>
+<td>特高压核心设备（变压器/开关/换流阀）龙头</td>
+<td>订单→业绩两季度兑现，中期偏多</td>
+<td>B / 验证：Q1 订单招标数据</td>
+</tr>
+<tr>
+<td>12-27 07:32</td>
+<td>12-28 A股 575.88 亿元限售股解禁</td>
+<td>A股/流动性</td>
+<td>15 家公司、44.83 亿股；国际复材 359.0 亿、川宁生物 108.02 亿、鼎龙科技 31.0 亿居前</td>
+<td>周一开盘前最大解禁压力</td>
+<td>国际复材（301035）等 15 家</td>
+<td>解禁当日抛压、国际复材占比 62%</td>
+<td>A / 验证：12-28 国际复材开盘溢价/折价</td>
+</tr>
+<tr>
+<td>12-27 00:09</td>
+<td>尾盘宽基 ETF 放量扫货、成交 1.21 万亿年内新低</td>
+<td>A股/资金流</td>
+<td>上证 3600 下方拉锯、成交刷新年内新低；尾盘沪深300/科创50/创业板指宽基 ETF 成交骤增</td>
+<td>「国家队」尾盘承接证据</td>
+<td>宽基 ETF（510300/588000 等）</td>
+<td>短期托底、缩量下的承接信号</td>
+<td>A / 验证：12-28 量能是否回升 + 指数 3600 得失</td>
+</tr>
+<tr>
+<td>12-27 23:46</td>
+<td>比亚迪 7.8 亿港元追投地平线</td>
+<td>公司/智能驾驶</td>
+<td>比亚迪与地平线签全方位战略协议并增持、承诺一年内不出售</td>
+<td>车厂与芯片绑定加深</td>
+<td>地平线（9660.HK）；A股智驾产业链映射</td>
+<td>中期偏多（生态绑定）</td>
+<td>B / 验证：后续智驾车型搭载节奏</td>
+</tr>
+<tr>
+<td>12-27 21:17</td>
+<td>沪主板一周 60+ 公司利好、回购增持 36 亿</td>
+<td>A股/公司行为</td>
+<td>回购增持拟投上限 36 亿、已实施超 30 亿；近 30 家提交 2027「提质增效 2.0」方案</td>
+<td>年末回馈投资者密集期</td>
+<td>兆易创新/东阳光/盛屯矿业等增持回购标的</td>
+<td>流动性+信心，短期偏多</td>
+<td>B / 验证：回购实施节奏</td>
+</tr>
+<tr>
+<td>12-27 07:35</td>
+<td>招商局置地 7.31 亿收购南京项目</td>
+<td>公司/不动产</td>
+<td>股权 2.59 亿 + 债权 4.71 亿；资产支持专项计划 2027-01-12 届满后重入集团</td>
+<td>REITs 到期资产回流</td>
+<td>00978.HK</td>
+<td>事件性、小影响</td>
+<td>C</td>
+</tr>
+<tr>
+<td>12-27 00:10</td>
+<td>视涯科技解禁大跌近 17%、实控人提议 1-2 亿回购</td>
+<td>A股/个股</td>
+<td>3200 万股解禁当日大跌；顾铁提议集中竞价回购 1-2 亿</td>
+<td>解禁冲击 + 实控人护盘</td>
+<td>视涯科技（688 类）</td>
+<td>事件性</td>
+<td>B / 验证：回购方案过会</td>
+</tr>
+</tbody></table></div>
+<h2 id="s6">四、主题归纳（按交易优先级排序）</h2>
+<ol>
+<li><strong>美联储紧缩尾部 × 日银推迟加息（利率轴）</strong>：1月加息 85% + 3月 50bp 62.5% + 10Y 5% 构成全球成长股估值压制；日银内部「日元贬值→通胀→推加息」与「消费复苏前暂缓」分歧，日元贬值加速将触发套息交易平仓外溢。<strong>交易主线：全球高估值科技规避 + 黄金对冲；利率敏感港股待 12-31 纪要再定价。</strong>
+</li>
+<li><strong>美古地缘（军事 vs 制裁路线分化）</strong>：特朗普评估动武 vs 施密特主张制裁 + 加勒比共同体斡旋。伊朗同期拒谈、财政枯竭（2027 预算 12.9% 军费）。<strong>油运 + 黄金避险为直接映射；斡旋成功则地缘溢价回吐，为双向风险。</strong>
+</li>
+<li><strong>A股春季窗口 + 年末资金面（杠铃策略）</strong>：华泰「1月下旬启动、降准为开关」；ETF 被动举牌（科创半导体 7 只破 5% 红线）+ 12 月分红 1811.39 亿/回购 201.86 亿 + 尾盘宽基 ETF 扫货。<strong>红利底仓 + 硬科技（半导体）双主线；12-28 量能 1.21 万亿新低后的承接是短线开关。</strong>
+</li>
+<li><strong>存储 HBM 多空对撞（硬件轴）</strong>：高盛「+300%→2028 转跌」vs SK海力士 HBM4E 提前量产；Omdia「英伟达份额 71%→43%」证伪单源乐观。<strong>端侧 AI + HBM 供应链（含 A股 688 映射）为事件性弹性方向，1 月合约价为验证点。</strong>
+</li>
+<li><strong>A股解禁 + 公司行为密集期（流动性微观结构）</strong>：12-28 周一 575.88 亿解禁（国际复材 62%）+ 60+ 沪主板利好公告 + REITs 流动性新政 + 量化私募年内负超额 -11% 洗牌。<strong>解禁抛压 vs 回购增持托底的拉锯，个股层面优先规避大额解禁当日。</strong>
+</li>
+</ol>
+<h2 id="s7">五、跨市场传导</h2>
+<div class="tw"><table><thead><tr>
+<th>海外/宏观事件</th>
+<th>美股影响</th>
+<th>港股影响</th>
+<th>A股影响</th>
+<th>传导路径</th>
+<th>强度</th>
+<th>结论</th>
+</tr></thead><tbody>
+<tr>
+<td>CME 明年1月加息 25bp 概率 85% + 3月 50bp 62.5%</td>
+<td>科技/AI 高估值承压、纳指偏弱</td>
+<td>成长股估值端直接压制、风险溢价扩张</td>
+<td>北向资金流出压力、利率敏感板块（成长）承压</td>
+<td>美元利率→估值分母端</td>
+<td>强</td>
+<td>12-28 港股科技开盘为验证点</td>
+</tr>
+<tr>
+<td>10Y 美债站上 5%</td>
+<td>长端利率压制久期资产、科技估值</td>
+<td>同美股，恒指反弹「1-2 周技术面」后中枢待利率回落</td>
+<td>利率传导有限（A股主要看国内），但影响外资定价锚</td>
+<td>全球长端利率</td>
+<td>强</td>
+<td>华泰「长端利率回落确认」为关键</td>
+</tr>
+<tr>
+<td>日银推迟加息分歧 + 日元贬值</td>
+<td>套息交易平仓风险外溢（全球流动性边际收紧）</td>
+<td>日元融资盘了结→港股卖压</td>
+<td>间接，科技出口链汇率敏感</td>
+<td>日元 carry trade</td>
+<td>中</td>
+<td>关注日元是否加速贬值</td>
+</tr>
+<tr>
+<td>美古「军事 vs 制裁」路线分化 + 伊朗拒谈</td>
+<td>避险资产（黄金/美债）脉冲、油运上涨</td>
+<td>黄金股（1117.HK 等）+ 油运标的跟涨</td>
+<td>黄金（600547）/油运（600026）映射</td>
+<td>地缘→油价/避险</td>
+<td>中（斡旋成功则回吐）</td>
+<td>12-28 开盘看避险溢价</td>
+</tr>
+<tr>
+<td>12-31 凌晨 FOMC 纪要（12 月会议）</td>
+<td>全球风险资产二次定价</td>
+<td>科技+黄金二次定价</td>
+<td>硬科技+黄金股二次定价</td>
+<td>纪要→利率路径</td>
+<td>强</td>
+<td>12-31 凌晨为关键时点</td>
+</tr>
+</tbody></table></div>
+<h2 id="s8">六、重点交易线索</h2>
+<ul>
+<li><strong>最值得关注 3-5 事件</strong>：① 12-31 FOMC 纪要（1 月加息 85% 是否强化）；② 12-28 周一 A股 575.88 亿解禁（国际复材 359 亿）+ 尾盘宽基 ETF 承接；③ 美古军事/制裁路线演变（加勒比共同体斡旋）；④ 12-29 腿式机器人出口管制实施；⑤ 华泰春季行情降准信号（1 月下旬窗口）。
+</li>
+<li><strong>最可能引发异动 3 方向</strong>：① 港股科技（10Y 5% + 1月加息定价下的估值再压）；② A股黄金/油运（美古地缘 + 金价目标上修 $5000）；③ A股半导体（ETF 被动举牌 + HBM 对撞 + 12-28 量能验证）。
+</li>
+<li><strong>最具持续性 3 条逻辑</strong>：① 美联储紧缩尾部（至 2027 初）压制全球高估值、利好黄金；② 美古/伊地缘「不战不和」溢价反复（油运/黄金长逻辑）；③ A股年末分红回购（1811.39+201.86 亿）+ ETF 被动举牌构成的「硬科技+红利」杠铃资金面。
+</li>
+<li><strong>需回避方向</strong>：解禁当日大额标的（国际复材等 10 家超亿解禁）；纯 beta 宽基在缩量（1.21 万亿新低）下追涨；美股/港股对 1月加息无对冲的裸露成长仓位。
+</li>
+<li><strong>低价值噪音</strong>：胡萝卜踩踏事件、视涯科技单只解禁回购（个股事件）、招商局置地收购（小额不动产）、量化私募洗牌（背景信息非事件）。
+</li>
+</ul>
+<h2 id="s9">关注池命中（12/28 08:00）</h2>
+<blockquote>关注池未配置（watchlist.json items 为空）。用 <code>python watchlist.py add --name X --code Y --keywords ...</code> 添加。</blockquote>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>布伦特原油 走势</title><polyline points="8.0,31.8 18.6,20.0 29.2,29.9 39.7,32.1 50.3,31.8 60.9,31.8 71.5,31.8 82.1,37.2 92.6,33.6 103.2,43.2 113.8,40.9 124.4,39.7 134.9,39.7 145.5,41.3 156.1,40.9 166.7,44.4 177.3,42.7 187.8,42.7 198.4,39.1 209.0,37.2 219.6,33.0 230.2,35.4 240.7,35.4 251.3,50.0 261.9,31.8 272.5,35.4 283.1,29.9 293.6,30.6 304.2,31.8 314.8,24.6 325.4,31.0 335.9,31.0 346.5,31.0 357.1,30.6 367.7,30.6 378.3,30.3 388.8,30.3 399.4,35.4 410.0,31.9" fill="none" stroke="var(--down)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="31.9" r="3.2" fill="var(--down)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--down)">89.9 美元/桶</text><text x="8" y="12" font-size="11" fill="var(--muted)">布伦特原油（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/28 08:00</text></svg></div>
+<div class="spark"><svg viewBox="0 0 420 66" width="100%" style="max-width:420px;height:auto" role="img"><title>黄金 走势</title><polyline points="8.0,50.0 18.3,41.5 28.6,41.7 38.9,42.4 49.2,35.9 59.5,35.9 69.8,35.9 80.2,42.4 90.5,43.6 100.8,42.4 111.1,42.2 121.4,42.8 131.7,42.8 142.0,43.6 152.3,43.5 162.6,42.9 172.9,43.1 183.2,43.1 193.5,44.4 203.8,43.3 214.2,42.9 224.5,42.9 234.8,42.9 245.1,43.7 255.4,20.0 265.7,43.8 276.0,43.3 286.3,44.4 296.6,44.5 306.9,44.4 317.2,44.5 327.5,44.5 337.8,44.5 348.2,44.4 358.5,44.5 368.8,43.6 379.1,43.6 389.4,28.8 399.7,28.8 410.0,44.0" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="410.0" cy="44.0" r="3.2" fill="var(--up)"/><text x="410.0" y="12.0" text-anchor="end" font-size="12" font-weight="600" fill="var(--up)">3640 美元/盎司</text><text x="8" y="12" font-size="11" fill="var(--muted)">黄金（快讯单源，待核实）</text><text x="8" y="62" font-size="10" fill="var(--muted)">12/8 20:01</text><text x="410" y="62" font-size="10" fill="var(--muted)" text-anchor="end">12/28 08:00</text></svg></div>
+<div class="decision-card stance-flat"><div class="dc-head"><span class="dc-stance flat">— 分歧</span></div><div class="dc-summary">美古军事选项风险（共和党参议员施密特主张制裁而非战争+加勒比共同体斡旋 vs 特朗普评估对古巴动武）× 美联储紧缩尾声博弈（CME 明年1月加息25bp概率85%、10Y美债站上5% vs 日银会议纪要多委员主张推迟加息/关注汇率）× 存储 HBM 多空对撞（高盛「+300%→2028 转跌」vs SK海力士 HBM4E 提前量产）+ 花旗/瑞银上修金价 2027 目标（$4500→$5000）。A股「春季行情窗口 1 月下旬、降准是关键信号」（华泰）+ ETF 被动举牌 + 12/28 周一 575.88 亿解禁。12/28 周一 09:30 开盘验证。</div><div class="dc-levels"><div class="dc-kv"><span class="dc-k">金价 2027 目标（花旗→瑞银/道明）</span><span class="dc-v"><span class="move-up">$4500-5000/盎司</span></span></div><div class="dc-kv"><span class="dc-k">美联储明年1月加息25bp概率（CME）</span><span class="dc-v"><span class="move-down">85%（3月累计50bp 62.5%）</span></span></div><div class="dc-kv"><span class="dc-k">A股春季行情启动窗口（华泰）</span><span class="dc-v"><span class="move-up">1月下旬（节前降准为关键信号）</span></span></div></div><div class="dc-tlabel">关注标的</div><div class="dc-tickers"><span class="dc-tag">山东黄金 <i>600547</i> · 金价机构目标上修</span><span class="dc-tag">兆易创新 <i>688538</i> · 存储 HBM 多空对撞+被动举牌</span><span class="dc-tag">中远海能 <i>600026</i> · 油运·美古地缘</span><span class="dc-tag">地平线 <i>9660.HK</i> · 比亚迪7.8亿港元追投</span></div></div>
+<h2 id="s10">闭环命中率统计（跨窗聚合）</h2>
+<blockquote>数据源：judgments.json（权威判断库单一源）。净成立率 =（成立 + 0.5×部分成立）/（成立+部分成立+证伪+失效）。</blockquote>
+<div class="tw"><table><thead><tr>
+<th>维度</th>
+<th>成立</th>
+<th>部分成立</th>
+<th>证伪</th>
+<th>失效</th>
+<th>未知</th>
+<th>合计</th>
+<th>净成立率</th>
+</tr></thead><tbody>
+<tr>
+<td>全部</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<blockquote>⚠️ 样本量 0 &lt; 10，命中率仅供参考，不宜过度解读（待积累更多窗口）。</blockquote>
+<h2 id="s11">回测归因（判断方向 × 后续价格交叉验证）</h2>
+<blockquote>口径：方向须显式提供（judgment.direction / overrides），否则标「待核实」；基准价取&lt;=决策窗最后一点，前视价取其后第一点；unit=% 的序列按百分点差（pp），其余 move=（前视-基准）/基准；|move|&lt;=0.3% 记「中性」。价格序列为快讯单源（待核实），归因仅供交叉参考。</blockquote>
+<div class="tw"><table><thead><tr>
+<th>裁定</th>
+<th>条数</th>
+</tr></thead><tbody>
+<tr>
+<td>正确</td>
+<td>0</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>0</td>
+</tr>
+<tr>
+<td>中性</td>
+<td>0</td>
+</tr>
+<tr>
+<td>待核实</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p><strong>净命中率（正确/(正确+错误)）：</strong> — ｜ <strong>可归因覆盖率：</strong> —（已裁定方向且有价格基准 0/0）</p>
+<blockquote>⚠️ 已裁定样本 &lt; 5，归因结论仅供参考，不宜过度解读。</blockquote>
+</div>
+</body>
+</html>
